@@ -1,0 +1,4114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UnitLink</title>
+<style>
+  :root {
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-muted: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ancestor: #2563eb;
+    --ancestor-bg: #dbeafe;
+    --descendant: #ea580c;
+    --descendant-bg: #ffedd5;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --success: #059669;
+    --header-h: 56px;
+    --panel-w: 360px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--text-main);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .app-header {
+    height: var(--header-h);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 10px;
+    position: relative;
+    z-index: 30;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .hamburger-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .hamburger-btn:hover {
+    background: var(--bg-muted);
+    color: var(--text-main);
+  }
+
+  .hamburger-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: #bfdbfe;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    user-select: none;
+  }
+
+  .app-title {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: #0f172a;
+    white-space: nowrap;
+    line-height: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .app-title .brand-accent {
+    background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+    max-width: 520px;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    max-width: 240px;
+    min-width: 120px;
+  }
+
+  .search-box input {
+    width: 100%;
+    height: 34px;
+    padding: 0 28px 0 30px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--bg-canvas);
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .search-count {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    pointer-events: none;
+  }
+
+  .filter-select {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--bg-canvas);
+    max-width: 175px;
+    cursor: pointer;
+  }
+
+  .filter-select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .btn:hover {
+    background: var(--bg-muted);
+    border-color: #94a3b8;
+  }
+
+  .btn:active {
+    transform: translateY(0.5px);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .btn-emerald {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .btn-emerald:hover {
+    background: #047857;
+    border-color: #047857;
+  }
+
+  .btn-danger {
+    background: #fff;
+    border-color: #fca5a5;
+    color: var(--danger);
+  }
+
+  .btn-danger:hover {
+    background: #fef2f2;
+    border-color: var(--danger);
+  }
+
+  .btn-danger-solid {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+
+  .btn-danger-solid:hover {
+    background: var(--danger-hover);
+  }
+
+  .btn.active {
+    background: #eff6ff;
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .btn-icon {
+    width: 32px;
+    padding: 0;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  /* Sub-toolbar (floating left/bottom controls) */
+  .main-area {
+    position: relative;
+    width: 100%;
+    height: calc(100% - var(--header-h));
+    overflow: hidden;
+  }
+
+  .canvas-toolbar {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .zoom-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 14px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .zoom-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .legend-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 220px;
+    z-index: 18;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    font-size: 11.5px;
+    color: var(--text-sub);
+    max-width: calc(100% - 240px);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legend-line {
+    width: 18px;
+    height: 2px;
+    background: var(--text-sub);
+    display: inline-block;
+  }
+
+  .legend-line.dashed {
+    background: none;
+    border-top: 2px dashed var(--text-sub);
+  }
+
+  /* Connect Mode Banner */
+  .connect-banner {
+    position: absolute;
+    top: 64px;
+    left: 14px;
+    z-index: 22;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #1e293b;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    font-size: 12.5px;
+  }
+
+  .connect-banner.visible {
+    display: flex;
+  }
+
+  .connect-banner select,
+  .connect-banner input {
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #fff;
+    padding: 0 8px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  .connect-step-badge {
+    background: #3b82f6;
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+
+  /* SVG Canvas */
+  #map-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    user-select: none;
+    background:
+      radial-gradient(circle at 1px 1px, #e2e8f0 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  #map-svg.panning {
+    cursor: grabbing;
+  }
+
+  #map-svg.connect-cursor {
+    cursor: crosshair;
+  }
+
+  /* SVG Nodes & Edges */
+  .edge-path {
+    fill: none;
+    stroke: #64748b;
+    stroke-width: 1.8;
+    opacity: 0.25;
+    transition: opacity 0.2s, stroke 0.2s, stroke-width 0.2s;
+    cursor: pointer;
+  }
+
+  .edge-path.edge-related {
+    stroke-dasharray: 6 4;
+  }
+
+  .edge-path:hover {
+    opacity: 0.85;
+    stroke-width: 2.6;
+  }
+
+  .edge-path.dimmed {
+    opacity: 0.08;
+  }
+
+  .edge-path.ancestor {
+    stroke: var(--ancestor);
+    stroke-width: 2.8;
+    opacity: 0.95;
+  }
+
+  .edge-path.descendant {
+    stroke: var(--descendant);
+    stroke-width: 2.8;
+    opacity: 0.95;
+  }
+
+  .node-group {
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .node-group.dimmed {
+    opacity: 0.15;
+  }
+
+  .node-card-bg {
+    fill: #ffffff;
+    stroke: #cbd5e1;
+    stroke-width: 1.25;
+    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.07));
+    transition: stroke 0.15s, stroke-width 0.15s, fill 0.15s;
+  }
+
+  .node-group:hover .node-card-bg {
+    stroke: #64748b;
+    stroke-width: 1.8;
+  }
+
+  .node-group.selected .node-card-bg {
+    stroke: #0f172a;
+    stroke-width: 2.8;
+    fill: #f8fafc;
+    filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.18));
+  }
+
+  .node-focus-ring {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 3;
+    pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nodeFocusPulse 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes nodeFocusPulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.98);
+      stroke-width: 4;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.14);
+      stroke-width: 1;
+    }
+  }
+
+  .node-group.ancestor .node-card-bg {
+    stroke: var(--ancestor);
+    stroke-width: 2.4;
+    fill: #eff6ff;
+  }
+
+  .node-group.descendant .node-card-bg {
+    stroke: var(--descendant);
+    stroke-width: 2.4;
+    fill: #fff7ed;
+  }
+
+  .node-group.connect-source .node-card-bg {
+    stroke: #059669;
+    stroke-width: 3;
+    fill: #ecfdf5;
+  }
+
+  .node-group.search-hit .node-card-bg {
+    stroke: #d97706;
+    stroke-width: 2.8;
+    fill: #fefce8;
+  }
+
+  .node-grade-text {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #ffffff;
+    pointer-events: none;
+  }
+
+  .node-domain-label {
+    font-size: 10px;
+    font-weight: 600;
+    fill: #64748b;
+    pointer-events: none;
+  }
+
+  .node-title-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: #0f172a;
+    pointer-events: none;
+  }
+
+  .zone-label {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    pointer-events: none;
+  }
+
+  .grade-guide-line {
+    stroke: #cbd5e1;
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+    opacity: 0.7;
+  }
+
+  .grade-guide-label {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #64748b;
+    pointer-events: none;
+  }
+
+  /* Side Panel */
+  .side-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--panel-w);
+    max-width: 92vw;
+    height: 100%;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    box-shadow: -6px 0 24px rgba(15, 23, 42, 0.10);
+    z-index: 25;
+    transform: translateX(100%);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .side-panel.open {
+    transform: translateX(0);
+  }
+
+  .panel-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fafc;
+  }
+
+  .panel-header-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-color-bar {
+    width: 10px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--primary);
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .trace-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .trace-pill {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .trace-pill.anc {
+    background: var(--ancestor-bg);
+    color: #1e40af;
+  }
+
+  .trace-pill.desc {
+    background: var(--descendant-bg);
+    color: #9a3412;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .form-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: #fff;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 70px;
+    line-height: 1.5;
+  }
+
+  .relation-section {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .relation-title {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .relation-title.anc { color: var(--ancestor); }
+  .relation-title.desc { color: var(--descendant); }
+
+  .relation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .relation-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+
+  .relation-item-main {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .relation-item-main:hover .relation-node-name {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .relation-node-name {
+    font-weight: 600;
+    color: var(--text-main);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .relation-meta {
+    font-size: 11px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .edge-type-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .edge-del-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .edge-del-btn:hover {
+    background: #fee2e2;
+    color: var(--danger);
+  }
+
+  .empty-rel {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 4px 0;
+  }
+
+  .panel-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #f8fafc;
+  }
+
+  .radio-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .radio-card {
+    flex: 1;
+    min-width: 180px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .radio-card:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .radio-card strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .radio-card span {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+
+  .error-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    display: none;
+  }
+
+  .error-box.visible {
+    display: block;
+  }
+
+  .file-drop-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.2s ease;
+  }
+
+  .toast.success { background: #065f46; }
+  .toast.error { background: #991b1b; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Edge Tooltip */
+  .edge-tooltip {
+    position: fixed;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    pointer-events: none;
+    display: none;
+    max-width: 260px;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Left JSON Manager Sidebar */
+  :root {
+    --left-sidebar-w: 288px;
+  }
+
+  .left-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--left-sidebar-w);
+    max-width: 85vw;
+    height: 100%;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    box-shadow: 4px 0 18px rgba(15, 23, 42, 0.07);
+    z-index: 24;
+    transform: translateX(-100%);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-area.left-sidebar-open .left-sidebar {
+    transform: translateX(0);
+  }
+
+  .canvas-toolbar,
+  .zoom-controls,
+  .legend-bar,
+  .connect-banner {
+    transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .main-area.left-sidebar-open .canvas-toolbar,
+  .main-area.left-sidebar-open .zoom-controls,
+  .main-area.left-sidebar-open .connect-banner {
+    left: calc(var(--left-sidebar-w) + 14px);
+  }
+
+  .main-area.left-sidebar-open .legend-bar {
+    left: calc(var(--left-sidebar-w) + 170px);
+    max-width: calc(100% - var(--left-sidebar-w) - 190px);
+  }
+
+  .sidebar-dropzone {
+    margin: 12px 12px 6px;
+    padding: 12px 10px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 9px;
+    background: #f8fafc;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .sidebar-dropzone:hover,
+  .sidebar-dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .sidebar-dropzone strong {
+    display: block;
+    font-size: 12.5px;
+    margin-bottom: 2px;
+    color: var(--text-main);
+  }
+
+  .sidebar-dropzone.dragover strong {
+    color: var(--primary);
+  }
+
+  .sidebar-summary-bar {
+    padding: 6px 14px 8px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .json-source-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .source-card {
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--border-strong);
+    border-radius: 9px;
+    background: #ffffff;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+
+  .source-card:hover {
+    border-color: var(--border-strong);
+    background: #f8fafc;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .source-card.active-source {
+    border-color: var(--primary);
+    border-left-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+  }
+
+  .source-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .active-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: var(--primary);
+    color: #fff;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .source-title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .source-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: break-word;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  .source-name:hover {
+    color: var(--primary);
+  }
+
+  .source-rename-input {
+    width: 100%;
+    padding: 3px 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    outline: none;
+  }
+
+  .source-meta {
+    font-size: 11px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .source-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .source-act-btn {
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+
+  .source-act-btn:hover {
+    background: var(--bg-muted);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+
+  .source-act-btn.danger:hover {
+    background: #fef2f2;
+    color: var(--danger);
+    border-color: #fca5a5;
+  }
+
+  .source-act-btn.danger-armed {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  .sidebar-empty {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .legend-bar { display: none; }
+    .header-center { max-width: 280px; }
+    .btn-text-hide-sm { display: none; }
+    .main-area.left-sidebar-open .canvas-toolbar,
+    .main-area.left-sidebar-open .zoom-controls,
+    .main-area.left-sidebar-open .connect-banner {
+      left: 14px;
+    }
+  }
+  /* Print Sheet (hidden on screen, optimized for A4 Landscape 1-page full-height print) */
+  #print-sheet {
+    display: none;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #ffffff !important;
+    }
+
+    .app-header,
+    .main-area,
+    .edge-tooltip,
+    .toast-container,
+    .modal-backdrop {
+      display: none !important;
+    }
+
+    #print-sheet {
+      display: block !important;
+      width: 281mm;
+      height: 194mm;
+      margin: 0 auto;
+      padding: 0;
+      background: #ffffff;
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    #print-sheet svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <button type="button" class="hamburger-btn active" id="btn-toggle-json-sidebar" title="教科・JSONサイドバーを開閉" aria-label="メニューを開閉">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <div class="brand-lockup">
+      <div class="app-title" id="header-title">Unit<span class="brand-accent">Link</span></div>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="search-input" placeholder="単元・キーワード検索..." autocomplete="off">
+      <span class="search-count" id="search-count"></span>
+    </div>
+    <select id="domain-filter" class="filter-select" title="領域で絞り込み">
+      <option value="all">すべての領域</option>
+    </select>
+  </div>
+
+  <div class="header-right">
+    <button type="button" class="btn btn-icon" id="btn-print-lineage" title="A4横向きで印刷（単元選択時は系統のみ／未選択時は全体）" aria-label="A4横向きで印刷">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+    </button>
+    <button type="button" class="btn btn-primary" id="btn-clone-html" title="最新データを埋め込んだ単一HTMLファイルを保存">
+      <span>自己HTML複製</span>
+    </button>
+  </div>
+</header>
+
+<main class="main-area left-sidebar-open" id="main-area">
+  <!-- Left JSON Manager Sidebar -->
+  <aside class="left-sidebar" id="json-sidebar" aria-label="取り込み済みJSON管理">
+    <div class="sidebar-dropzone" id="sidebar-dropzone" title="クリックしてJSONを選択、または複数ファイルをドラッグ＆ドロップ">
+      <strong>＋ JSONを取り込む</strong>
+      <span>クリック選択 / 複数ファイルD&amp;D対応</span>
+    </div>
+
+    <div class="sidebar-summary-bar">
+      <span id="sidebar-totals-text">選択中: 0単元 · 0矢印</span>
+      <span style="font-size:10.5px;color:var(--text-muted);">1教科ずつ切替表示</span>
+    </div>
+
+    <div class="json-source-list" id="json-source-list"></div>
+  </aside>
+
+  <!-- Floating Canvas Action Bar -->
+  <div class="canvas-toolbar">
+    <button type="button" class="btn btn-sm btn-emerald" id="btn-add-node">＋ 単元を追加</button>
+    <button type="button" class="btn btn-sm" id="btn-connect-mode">矢印接続モード</button>
+    <div class="divider-v"></div>
+    <button type="button" class="btn btn-sm" id="btn-fit-view" title="マップ全体を画面に収める">全体表示</button>
+  </div>
+
+  <!-- Connect Mode Banner -->
+  <div class="connect-banner" id="connect-banner">
+    <span class="connect-step-badge" id="connect-step-text">STEP 1</span>
+    <span id="connect-instruction">接続元（前提となる単元）をクリックしてください</span>
+    <select id="connect-edge-type" title="矢印の種別">
+      <option value="prerequisite">前提（実線）</option>
+      <option value="related">関連（破線）</option>
+    </select>
+    <input type="text" id="connect-edge-label" placeholder="発展メモ（任意）">
+    <button type="button" class="btn btn-sm" id="btn-cancel-connect">終了</button>
+  </div>
+
+  <!-- SVG Canvas -->
+  <svg id="map-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-default" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b"></path>
+      </marker>
+      <marker id="arrow-ancestor" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"></path>
+      </marker>
+      <marker id="arrow-descendant" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#ea580c"></path>
+      </marker>
+    </defs>
+    <g id="viewport">
+      <g id="layer-zones"></g>
+      <g id="layer-edges"></g>
+      <g id="layer-nodes"></g>
+    </g>
+  </svg>
+
+  <!-- Zoom Controls -->
+  <div class="zoom-controls">
+    <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-out" title="縮小">−</button>
+    <span class="zoom-label" id="zoom-label">100%</span>
+    <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-in" title="拡大">＋</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-bar" id="legend-bar"></div>
+
+  <!-- Detail & Edit Side Panel -->
+  <aside class="side-panel" id="side-panel" aria-label="単元の詳細・編集">
+    <div class="panel-header">
+      <div class="panel-header-title">
+        <span class="panel-color-bar" id="panel-color-bar"></span>
+        <span>単元の詳細・編集</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-icon" id="btn-close-panel" title="閉じる">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="trace-summary">
+        <div class="trace-pill anc">
+          <span>前提（祖先）</span>
+          <strong id="panel-anc-count">0件</strong>
+        </div>
+        <div class="trace-pill desc">
+          <span>発展（子孫）</span>
+          <strong id="panel-desc-count">0件</strong>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-title">単元名 (title)</label>
+        <input type="text" class="form-control" id="edit-title">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="edit-stage">学校段階 (stage)</label>
+          <select class="form-control" id="edit-stage">
+            <option value="elementary">小学校 (elementary)</option>
+            <option value="junior_high">中学校 (junior_high)</option>
+            <option value="high_school">高等学校 (high_school)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-domain">領域 (domainId)</label>
+          <select class="form-control" id="edit-domain"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="edit-grade">学年表記 (grade)</label>
+          <input type="text" class="form-control" id="edit-grade" placeholder="例: 小3, 中2, 高1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-grade-order">学年順 (1〜12)</label>
+          <input type="number" class="form-control" id="edit-grade-order" min="1" max="12">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-summary">学習内容の要約 (summary)</label>
+        <textarea class="form-control" id="edit-summary" rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit-keywords">キーワード（カンマ区切り）</label>
+        <input type="text" class="form-control" id="edit-keywords" placeholder="例: 一次関数, 傾き, 切片">
+      </div>
+
+      <div class="relation-section">
+        <div class="relation-title desc">
+          <span>直接の発展単元（上へ接続）</span>
+          <span id="direct-next-count">0</span>
+        </div>
+        <div class="relation-list" id="panel-next-list"></div>
+      </div>
+
+      <div class="relation-section">
+        <div class="relation-title anc">
+          <span>直接の前提単元（下から接続）</span>
+          <span id="direct-pre-count">0</span>
+        </div>
+        <div class="relation-list" id="panel-pre-list"></div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <button type="button" class="btn btn-sm btn-danger" id="btn-delete-node">この単元を削除</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-start-connect-from-here">ここから矢印を引く</button>
+    </div>
+  </aside>
+</main>
+
+<!-- Print-Only A4 Lineage Sheet -->
+<section id="print-sheet" aria-hidden="true"></section>
+
+<!-- Edge Tooltip -->
+<div class="edge-tooltip" id="edge-tooltip"></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal: Add Node -->
+<div class="modal-backdrop" id="modal-add-node" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">新しい単元を追加</div>
+      <button type="button" class="btn btn-sm btn-icon" data-close-modal="modal-add-node">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="error-box" id="add-node-error"></div>
+      <div class="form-group">
+        <label class="form-label" for="new-title">単元名 *</label>
+        <input type="text" class="form-control" id="new-title" placeholder="例: 二次方程式">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="new-stage">学校段階</label>
+          <select class="form-control" id="new-stage">
+            <option value="elementary">小学校</option>
+            <option value="junior_high" selected>中学校</option>
+            <option value="high_school">高等学校</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-domain">領域</label>
+          <select class="form-control" id="new-domain"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="new-grade">学年表記 *</label>
+          <input type="text" class="form-control" id="new-grade" value="中1" placeholder="例: 小5, 中2, 高1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-grade-order">学年順 (1〜12) *</label>
+          <input type="number" class="form-control" id="new-grade-order" min="1" max="12" value="7">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="new-summary">学習内容の要約</label>
+        <textarea class="form-control" id="new-summary" rows="3" placeholder="この単元で学ぶ主な内容を入力..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="new-keywords">キーワード（カンマ区切り）</label>
+        <input type="text" class="form-control" id="new-keywords" placeholder="例: 解の公式, 因数分解">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" data-close-modal="modal-add-node">キャンセル</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-add-node">単元を追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: JSON Import -->
+<div class="modal-backdrop" id="modal-import" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">JSONデータのインポート</div>
+      <button type="button" class="btn btn-sm btn-icon" data-close-modal="modal-import">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="error-box" id="import-error"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="import-source-name">サイドバー管理名（任意・未入力ならファイル名等を自動設定）</label>
+        <input type="text" class="form-control" id="import-source-name" placeholder="例: 中2_一次関数.json / 小学校・図形単元">
+      </div>
+
+      <div class="file-drop-row">
+        <input type="file" id="import-file-input" accept=".json,application/json" multiple style="font-size:12.5px;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="import-json-text">または JSON を直接ペースト</label>
+        <textarea class="form-control" id="import-json-text" rows="9" style="font-family:monospace;font-size:12px;" placeholder='{"subject": "算数・数学", "domains": [...], "nodes": [...], "edges": [...]}'></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" data-close-modal="modal-import">キャンセル</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-import">読み込む</button>
+    </div>
+  </div>
+</div>
+
+<!-- Embedded Initial / Standalone Data -->
+<script id="embedded-data" type="application/json">
+{
+  "subject": "算数・数学",
+  "curriculumVersion": "平成29・30年告示 学習指導要領（デモサンプル）",
+  "domains": [
+    { "id": "num", "name": "数と計算 / 数と式", "color": "#2563eb" },
+    { "id": "geo", "name": "図形", "color": "#10b981" },
+    { "id": "func", "name": "変化と関係 / 関数", "color": "#f59e0b" },
+    { "id": "data", "name": "データの活用 / 確率・統計", "color": "#8b5cf6" },
+    { "id": "calc", "name": "微分・積分 / 解析", "color": "#ec4899" }
+  ],
+  "nodes": [
+    {
+      "id": "e1_01",
+      "title": "たし算とひき算",
+      "stage": "elementary",
+      "grade": "小1",
+      "gradeOrder": 1,
+      "domainId": "num",
+      "summary": "1位数同士の加法・減法の意味と計算を理解し、数感覚の基礎を養う。",
+      "keywords": ["加法", "減法", "繰り上がり", "繰り下がり"]
+    },
+    {
+      "id": "e2_01",
+      "title": "かけ算と九九",
+      "stage": "elementary",
+      "grade": "小2",
+      "gradeOrder": 2,
+      "domainId": "num",
+      "summary": "乗法の意味を理解し、九九を確実に唱え、簡単な計算に活用する。",
+      "keywords": ["乗法", "九九", "倍"]
+    },
+    {
+      "id": "e3_01",
+      "title": "わり算と分数・小数",
+      "stage": "elementary",
+      "grade": "小3",
+      "gradeOrder": 3,
+      "domainId": "num",
+      "summary": "除法の意味と余り、小数・分数の表し方と簡単な加減を理解する。",
+      "keywords": ["除法", "小数", "分数"]
+    },
+    {
+      "id": "e4_01",
+      "title": "角の大きさと四角形",
+      "stage": "elementary",
+      "grade": "小4",
+      "gradeOrder": 4,
+      "domainId": "geo",
+      "summary": "垂直・平行の関係や、台形・平行四辺形・ひし形などの図形の性質を学ぶ。",
+      "keywords": ["垂直", "平行", "平行四辺形", "角度"]
+    },
+    {
+      "id": "e5_01",
+      "title": "割合と帯グラフ",
+      "stage": "elementary",
+      "grade": "小5",
+      "gradeOrder": 5,
+      "domainId": "func",
+      "summary": "基準量に対する比較量の割合を百分率などで表し、グラフで読み取る。",
+      "keywords": ["割合", "百分率", "歩合", "帯グラフ"]
+    },
+    {
+      "id": "e5_02",
+      "title": "合同な図形と面積",
+      "stage": "elementary",
+      "grade": "小5",
+      "gradeOrder": 5,
+      "domainId": "geo",
+      "summary": "図形の合同の意味や三角形・平行四辺形・台形の面積の求め方を理解する。",
+      "keywords": ["合同", "三角形の面積", "内角の和"]
+    },
+    {
+      "id": "e6_01",
+      "title": "文字と式・分数の乗除",
+      "stage": "elementary",
+      "grade": "小6",
+      "gradeOrder": 6,
+      "domainId": "num",
+      "summary": "数量の関係をxやyなどの文字を用いて表し、分数の乗法・除法を習得する。",
+      "keywords": ["文字式", "分数の掛け算", "分数の割り算"]
+    },
+    {
+      "id": "e6_02",
+      "title": "比例と反比例",
+      "stage": "elementary",
+      "grade": "小6",
+      "gradeOrder": 6,
+      "domainId": "func",
+      "summary": "伴って変わる二つの数量の関係を、表・式・グラフを用いて考察する。",
+      "keywords": ["比例", "反比例", "グラフ"]
+    },
+    {
+      "id": "j1_01",
+      "title": "正負の数と文字式",
+      "stage": "junior_high",
+      "grade": "中1",
+      "gradeOrder": 7,
+      "domainId": "num",
+      "summary": "数の範囲を負の数まで拡張し、文字式の計算や一次方程式の基礎を学ぶ。",
+      "keywords": ["負の数", "絶対値", "一次方程式"]
+    },
+    {
+      "id": "j1_02",
+      "title": "平面図形と空間図形",
+      "stage": "junior_high",
+      "grade": "中1",
+      "gradeOrder": 7,
+      "domainId": "geo",
+      "summary": "作図、図形の移動、立体の表面積や体積を通して空間認識力を深める。",
+      "keywords": ["作図", "対称移動", "体積", "表面積"]
+    },
+    {
+      "id": "j1_03",
+      "title": "データの分析と代表値",
+      "stage": "junior_high",
+      "grade": "中1",
+      "gradeOrder": 7,
+      "domainId": "data",
+      "summary": "ヒストグラム、相対度数、平均値・中央値・最頻値を用いてデータ傾向を読む。",
+      "keywords": ["ヒストグラム", "中央値", "相対度数"]
+    },
+    {
+      "id": "j2_01",
+      "title": "連立方程式",
+      "stage": "junior_high",
+      "grade": "中2",
+      "gradeOrder": 8,
+      "domainId": "num",
+      "summary": "二元一次方程式の解の意味を理解し、加減法・代入法で解く力を養う。",
+      "keywords": ["加減法", "代入法", "二元一次方程式"]
+    },
+    {
+      "id": "j2_02",
+      "title": "三角形の合同と証明",
+      "stage": "junior_high",
+      "grade": "中2",
+      "gradeOrder": 8,
+      "domainId": "geo",
+      "summary": "平行線と角の性質、三角形の合同条件を用いて演繹的な証明を行う。",
+      "keywords": ["合同条件", "証明", "二等辺三角形"]
+    },
+    {
+      "id": "j2_03",
+      "title": "一次関数",
+      "stage": "junior_high",
+      "grade": "中2",
+      "gradeOrder": 8,
+      "domainId": "func",
+      "summary": "y=ax+bの変化の割合・傾き・切片を理解し、連立方程式とグラフを関連付ける。",
+      "keywords": ["一次関数", "傾き", "切片", "変化の割合"]
+    },
+    {
+      "id": "j2_04",
+      "title": "確率と箱ひげ図",
+      "stage": "junior_high",
+      "grade": "中2",
+      "gradeOrder": 8,
+      "domainId": "data",
+      "summary": "多数の試行から確率の必要性を理解し、四分位範囲や箱ひげ図で分布を比較する。",
+      "keywords": ["確率", "樹形図", "四分位数", "箱ひげ図"]
+    },
+    {
+      "id": "j3_01",
+      "title": "展開・因数分解と二次方程式",
+      "stage": "junior_high",
+      "grade": "中3",
+      "gradeOrder": 9,
+      "domainId": "num",
+      "summary": "乗法公式、因数分解、平方根を学び、二次方程式を解の公式等で解く。",
+      "keywords": ["因数分解", "平方根", "二次方程式", "解の公式"]
+    },
+    {
+      "id": "j3_02",
+      "title": "相似と三平方の定理",
+      "stage": "junior_high",
+      "grade": "中3",
+      "gradeOrder": 9,
+      "domainId": "geo",
+      "summary": "図形の相似条件、円周角の定理、三平方の定理を用いて長さや距離を求める。",
+      "keywords": ["相似", "円周角", "三平方の定理"]
+    },
+    {
+      "id": "j3_03",
+      "title": "関数 y=ax²",
+      "stage": "junior_high",
+      "grade": "中3",
+      "gradeOrder": 9,
+      "domainId": "func",
+      "summary": "2乗に比例する関数の特徴と放物線グラフ、変化の割合の性質を理解する。",
+      "keywords": ["放物線", "2乗に比例", "変域"]
+    },
+    {
+      "id": "h1_01",
+      "title": "数と式・集合と命題（数I）",
+      "stage": "high_school",
+      "grade": "高1",
+      "gradeOrder": 10,
+      "domainId": "num",
+      "summary": "実数、1次不等式、集合と必要十分条件・背理法など論理的表現を体系化する。",
+      "keywords": ["実数", "集合", "必要十分条件", "背理法"]
+    },
+    {
+      "id": "h1_02",
+      "title": "図形と計量・三角比（数I）",
+      "stage": "high_school",
+      "grade": "高1",
+      "gradeOrder": 10,
+      "domainId": "geo",
+      "summary": "sin・cos・tanの定義、正弦定理・余弦定理を用いて三角形の計量を行う。",
+      "keywords": ["三角比", "正弦定理", "余弦定理"]
+    },
+    {
+      "id": "h1_03",
+      "title": "二次関数（数I）",
+      "stage": "high_school",
+      "grade": "高1",
+      "gradeOrder": 10,
+      "domainId": "func",
+      "summary": "平方完成によるグラフの平行移動、最大・最小、2次不等式の解法を学ぶ。",
+      "keywords": ["平方完成", "判別式", "2次不等式"]
+    },
+    {
+      "id": "h1_04",
+      "title": "データの分析・場合の数と確率（数I/A）",
+      "stage": "high_school",
+      "grade": "高1",
+      "gradeOrder": 10,
+      "domainId": "data",
+      "summary": "分散・標準偏差・相関係数、順列・組合せ、条件付き確率を扱う。",
+      "keywords": ["標準偏差", "相関係数", "条件付き確率"]
+    },
+    {
+      "id": "h2_01",
+      "title": "複素数と高次方程式（数II）",
+      "stage": "high_school",
+      "grade": "高2",
+      "gradeOrder": 11,
+      "domainId": "num",
+      "summary": "虚数単位iを導入して複素数へ拡張し、剰余の定理・因数定理で高次方程式を解く。",
+      "keywords": ["複素数", "因数定理", "高次方程式"]
+    },
+    {
+      "id": "h2_02",
+      "title": "図形と方程式・ベクトル（数II/C）",
+      "stage": "high_school",
+      "grade": "高2",
+      "gradeOrder": 11,
+      "domainId": "geo",
+      "summary": "座標平面上の直線・円の方程式、平面・空間ベクトルの内積と図形応用を学ぶ。",
+      "keywords": ["軌跡", "領域", "ベクトル", "内積"]
+    },
+    {
+      "id": "h2_03",
+      "title": "三角・指数・対数関数（数II）",
+      "stage": "high_school",
+      "grade": "高2",
+      "gradeOrder": 11,
+      "domainId": "func",
+      "summary": "弧度法、加法定理、指数法則の拡張、対数の性質とグラフを習得する。",
+      "keywords": ["弧度法", "加法定理", "指数関数", "対数関数"]
+    },
+    {
+      "id": "h2_04",
+      "title": "数列と統計的な推測（数B）",
+      "stage": "high_school",
+      "grade": "高2",
+      "gradeOrder": 11,
+      "domainId": "data",
+      "summary": "等差・等比数列、漸化式、正規分布、母平均の推定と仮説検定を学ぶ。",
+      "keywords": ["漸化式", "正規分布", "仮説検定"]
+    },
+    {
+      "id": "h2_05",
+      "title": "微分法と積分法の基礎（数II）",
+      "stage": "high_school",
+      "grade": "高2",
+      "gradeOrder": 11,
+      "domainId": "calc",
+      "summary": "多項式関数の導関数、増減・極値、定積分による面積計算を習得する。",
+      "keywords": ["導関数", "極値", "定積分", "面積"]
+    },
+    {
+      "id": "h3_01",
+      "title": "複素数平面と二次曲線（数C）",
+      "stage": "high_school",
+      "grade": "高3",
+      "gradeOrder": 12,
+      "domainId": "geo",
+      "summary": "極形式とド・モアブルの定理、放物線・楕円・双曲線・媒介変数表示を学ぶ。",
+      "keywords": ["複素数平面", "ド・モアブル", "楕円", "双曲線"]
+    },
+    {
+      "id": "h3_02",
+      "title": "極限（数III）",
+      "stage": "high_school",
+      "grade": "高3",
+      "gradeOrder": 12,
+      "domainId": "calc",
+      "summary": "数列の極限・無限級数、関数の極限と連続性を厳密に考察する。",
+      "keywords": ["無限級数", "極限値", "連続性"]
+    },
+    {
+      "id": "h3_03",
+      "title": "微分法とその応用（数III）",
+      "stage": "high_school",
+      "grade": "高3",
+      "gradeOrder": 12,
+      "domainId": "calc",
+      "summary": "合成・逆関数、三角・指数・対数関数の微分、凹凸・近似式・速度加速度を扱う。",
+      "keywords": ["合成関数微分", "変曲点", "速度と加速度"]
+    },
+    {
+      "id": "h3_04",
+      "title": "積分法とその応用（数III）",
+      "stage": "high_school",
+      "grade": "高3",
+      "gradeOrder": 12,
+      "domainId": "calc",
+      "summary": "置換積分・部分積分、回転体の体積、曲線の長さへ積分を拡張する。",
+      "keywords": ["置換積分", "部分積分", "回転体の体積"]
+    }
+  ],
+  "edges": [
+    { "id": "edge_1", "source": "e1_01", "target": "e2_01", "type": "prerequisite", "label": "同数累加から乗法へ" },
+    { "id": "edge_2", "source": "e2_01", "target": "e3_01", "type": "prerequisite", "label": "乗法の逆演算・等分除" },
+    { "id": "edge_3", "source": "e3_01", "target": "e5_01", "type": "prerequisite", "label": "小数・分数を用いた割合" },
+    { "id": "edge_4", "source": "e3_01", "target": "e6_01", "type": "prerequisite", "label": "分数の四則計算の完成" },
+    { "id": "edge_5", "source": "e4_01", "target": "e5_02", "type": "prerequisite", "label": "平行・垂直から面積公式へ" },
+    { "id": "edge_6", "source": "e5_01", "target": "e6_02", "type": "prerequisite", "label": "比・割合から比例関係へ" },
+    { "id": "edge_7", "source": "e6_01", "target": "j1_01", "type": "prerequisite", "label": "文字式・方程式の一般化" },
+    { "id": "edge_8", "source": "e5_02", "target": "j1_02", "type": "prerequisite", "label": "平面図形の性質から作図・立体へ" },
+    { "id": "edge_9", "source": "e5_01", "target": "j1_03", "type": "related", "label": "割合と相対度数の関連" },
+    { "id": "edge_10", "source": "j1_01", "target": "j2_01", "type": "prerequisite", "label": "一次方程式から連立へ" },
+    { "id": "edge_11", "source": "j1_02", "target": "j2_02", "type": "prerequisite", "label": "図形の性質を論理的に証明" },
+    { "id": "edge_12", "source": "e6_02", "target": "j2_03", "type": "prerequisite", "label": "比例から切片のある一次関数へ" },
+    { "id": "edge_13", "source": "j2_01", "target": "j2_03", "type": "related", "label": "連立方程式の解と直線交点" },
+    { "id": "edge_14", "source": "j1_03", "target": "j2_04", "type": "prerequisite", "label": "度数分布から四分位・確率へ" },
+    { "id": "edge_15", "source": "j1_01", "target": "j3_01", "type": "prerequisite", "label": "多項式展開・因数分解・平方根" },
+    { "id": "edge_16", "source": "j2_02", "target": "j3_02", "type": "prerequisite", "label": "合同の証明から相似・三平方へ" },
+    { "id": "edge_17", "source": "j2_03", "target": "j3_03", "type": "prerequisite", "label": "直線グラフから放物線へ" },
+    { "id": "edge_18", "source": "j3_01", "target": "h1_01", "type": "prerequisite", "label": "実数体系と論理・集合" },
+    { "id": "edge_19", "source": "j3_02", "target": "h1_02", "type": "prerequisite", "label": "相似・三平方から三角比へ" },
+    { "id": "edge_20", "source": "j3_03", "target": "h1_03", "type": "prerequisite", "label": "一般の二次関数と平方完成" },
+    { "id": "edge_21", "source": "j3_01", "target": "h1_03", "type": "related", "label": "二次方程式の解とグラフ交点" },
+    { "id": "edge_22", "source": "j2_04", "target": "h1_04", "type": "prerequisite", "label": "確率とデータ分析の高度化" },
+    { "id": "edge_23", "source": "h1_01", "target": "h2_01", "type": "prerequisite", "label": "実数から複素数・高次式へ" },
+    { "id": "edge_24", "source": "h1_02", "target": "h2_02", "type": "related", "label": "三角比とベクトル内積・座標" },
+    { "id": "edge_25", "source": "j3_02", "target": "h2_02", "type": "prerequisite", "label": "幾何の座標・ベクトル化" },
+    { "id": "edge_26", "source": "h1_02", "target": "h2_03", "type": "prerequisite", "label": "三角比の一般角・関数への拡張" },
+    { "id": "edge_27", "source": "h1_03", "target": "h2_05", "type": "prerequisite", "label": "多項式関数の接線・面積" },
+    { "id": "edge_28", "source": "h1_04", "target": "h2_04", "type": "prerequisite", "label": "確率分布・仮説検定へ" },
+    { "id": "edge_29", "source": "h2_01", "target": "h3_01", "type": "prerequisite", "label": "複素数の幾何的表現" },
+    { "id": "edge_30", "source": "h2_02", "target": "h3_01", "type": "prerequisite", "label": "図形と方程式から二次曲線へ" },
+    { "id": "edge_31", "source": "h2_04", "target": "h3_02", "type": "prerequisite", "label": "数列から無限数列の極限へ" },
+    { "id": "edge_32", "source": "h2_05", "target": "h3_02", "type": "related", "label": "極限概念の厳密化" },
+    { "id": "edge_33", "source": "h2_03", "target": "h3_03", "type": "prerequisite", "label": "超越関数の微分" },
+    { "id": "edge_34", "source": "h2_05", "target": "h3_03", "type": "prerequisite", "label": "数II微分から数III微分へ" },
+    { "id": "edge_35", "source": "h3_02", "target": "h3_03", "type": "prerequisite", "label": "極限を用いた導関数の定義" },
+    { "id": "edge_36", "source": "h3_03", "target": "h3_04", "type": "prerequisite", "label": "微分法を基盤とした積分法" },
+    { "id": "edge_37", "source": "h2_05", "target": "h3_04", "type": "prerequisite", "label": "定積分の拡張と体積計算" }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Layout geometry constants
+  const NODE_W = 216;
+  const NODE_H = 68;
+  const GAP_X = 32;
+  const ROW_H = 128;
+  const STAGE_GAP = 72;
+  const TOP_PAD = 110;
+  const CENTER_X = 1200;
+
+  const GRADE_DEFAULT_LABELS = {
+    1: '小1', 2: '小2', 3: '小3', 4: '小4', 5: '小5', 6: '小6',
+    7: '中1', 8: '中2', 9: '中3',
+    10: '高1', 11: '高2', 12: '高3'
+  };
+
+  // App state
+  let data = {
+    subject: '無題の教科',
+    curriculumVersion: '学習指導要領',
+    domains: [],
+    nodes: [],
+    edges: []
+  };
+  let workspaces = [];
+  let activeWorkspaceId = null;
+  let armedDeleteSourceId = null;
+
+  let view = { x: 0, y: 0, scale: 0.72 };
+  let viewAnimId = null;
+  let focusPulseNodeId = null;
+  let selectedNodeId = null;
+  let searchQuery = '';
+  let domainFilter = 'all';
+
+  // Interaction state
+  let isPanning = false;
+  let panStart = { x: 0, y: 0, vx: 0, vy: 0 };
+
+  let connectMode = false;
+  let connectSourceId = null;
+  let deleteConfirmArmed = false;
+
+  // DOM refs
+  const svg = document.getElementById('map-svg');
+  const viewport = document.getElementById('viewport');
+  const layerZones = document.getElementById('layer-zones');
+  const layerEdges = document.getElementById('layer-edges');
+  const layerNodes = document.getElementById('layer-nodes');
+
+  const headerTitle = document.getElementById('header-title');
+  const searchInput = document.getElementById('search-input');
+  const searchCount = document.getElementById('search-count');
+  const domainFilterEl = document.getElementById('domain-filter');
+  const zoomLabel = document.getElementById('zoom-label');
+  const legendBar = document.getElementById('legend-bar');
+
+  const sidePanel = document.getElementById('side-panel');
+  const panelColorBar = document.getElementById('panel-color-bar');
+  const panelAncCount = document.getElementById('panel-anc-count');
+  const panelDescCount = document.getElementById('panel-desc-count');
+  const editTitle = document.getElementById('edit-title');
+  const editStage = document.getElementById('edit-stage');
+  const editDomain = document.getElementById('edit-domain');
+  const editGrade = document.getElementById('edit-grade');
+  const editGradeOrder = document.getElementById('edit-grade-order');
+  const editSummary = document.getElementById('edit-summary');
+  const editKeywords = document.getElementById('edit-keywords');
+  const directPreCount = document.getElementById('direct-pre-count');
+  const directNextCount = document.getElementById('direct-next-count');
+  const panelPreList = document.getElementById('panel-pre-list');
+  const panelNextList = document.getElementById('panel-next-list');
+  const btnDeleteNode = document.getElementById('btn-delete-node');
+
+  const btnConnectMode = document.getElementById('btn-connect-mode');
+  const connectBanner = document.getElementById('connect-banner');
+  const connectStepText = document.getElementById('connect-step-text');
+  const connectInstruction = document.getElementById('connect-instruction');
+  const connectEdgeType = document.getElementById('connect-edge-type');
+  const connectEdgeLabel = document.getElementById('connect-edge-label');
+
+  const edgeTooltip = document.getElementById('edge-tooltip');
+  const toastContainer = document.getElementById('toast-container');
+
+  const mainArea = document.getElementById('main-area');
+  const btnToggleJsonSidebar = document.getElementById('btn-toggle-json-sidebar');
+  const sidebarTotalsText = document.getElementById('sidebar-totals-text');
+  const jsonSourceList = document.getElementById('json-source-list');
+  const sidebarDropzone = document.getElementById('sidebar-dropzone');
+  const importSourceNameInput = document.getElementById('import-source-name');
+
+  // --- Utilities ---
+  function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+    }
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+
+  function showToast(msg, type = 'info') {
+    const t = document.createElement('div');
+    t.className = 'toast' + (type === 'success' ? ' success' : type === 'error' ? ' error' : '');
+    t.textContent = msg;
+    toastContainer.appendChild(t);
+    setTimeout(() => {
+      if (t.parentNode) t.parentNode.removeChild(t);
+    }, 3000);
+  }
+
+  function getDomainMap() {
+    const map = new Map();
+    data.domains.forEach((d, idx) => map.set(d.id, { ...d, _index: idx }));
+    return map;
+  }
+
+  function getNodeMap() {
+    const map = new Map();
+    data.nodes.forEach(n => map.set(n.id, n));
+    return map;
+  }
+
+  function gradeOrderToY(gradeOrder) {
+    const g = Math.max(1, Math.min(12, Number(gradeOrder) || 1));
+    // 12 (高3) at top -> row 0; 1 (小1) at bottom -> row 11
+    const rowFromTop = 12 - g;
+    let extraGap = 0;
+    if (g <= 9) extraGap += STAGE_GAP; // gap between high and junior high
+    if (g <= 6) extraGap += STAGE_GAP; // gap between junior high and elementary
+    return TOP_PAD + rowFromTop * ROW_H + extraGap;
+  }
+
+  function stageFromGradeOrder(g) {
+    const n = Number(g) || 1;
+    if (n <= 6) return 'elementary';
+    if (n <= 9) return 'junior_high';
+    return 'high_school';
+  }
+
+  function computeAutoLayout(forceAll = false) {
+    const domainMap = getDomainMap();
+    const byGrade = new Map();
+
+    data.nodes.forEach(node => {
+      const needsLayout = forceAll || typeof node.x !== 'number' || typeof node.y !== 'number' || Number.isNaN(node.x) || Number.isNaN(node.y);
+      if (!needsLayout) return;
+      const g = Math.max(1, Math.min(12, Number(node.gradeOrder) || 1));
+      if (!byGrade.has(g)) byGrade.set(g, []);
+      byGrade.get(g).push(node);
+    });
+
+    byGrade.forEach((nodesInRow, gradeOrder) => {
+      nodesInRow.sort((a, b) => {
+        const da = domainMap.has(a.domainId) ? domainMap.get(a.domainId)._index : 999;
+        const db = domainMap.has(b.domainId) ? domainMap.get(b.domainId)._index : 999;
+        if (da !== db) return da - db;
+        return String(a.id).localeCompare(String(b.id));
+      });
+
+      const count = nodesInRow.length;
+      const totalWidth = count * NODE_W + Math.max(0, count - 1) * GAP_X;
+      const startX = CENTER_X - totalWidth / 2;
+      const y = gradeOrderToY(gradeOrder);
+
+      nodesInRow.forEach((node, idx) => {
+        node.x = Math.round(startX + idx * (NODE_W + GAP_X));
+        node.y = Math.round(y);
+      });
+    });
+  }
+
+  // Recursive lineage tracing with cycle guard
+  function computeLineage(rootId) {
+    const ancestors = new Set();
+    const descendants = new Set();
+    const ancEdges = new Set();
+    const descEdges = new Set();
+
+    if (!rootId) return { ancestors, descendants, ancEdges, descEdges };
+
+    const incoming = new Map();
+    const outgoing = new Map();
+    data.edges.forEach(e => {
+      if (!incoming.has(e.target)) incoming.set(e.target, []);
+      incoming.get(e.target).push(e);
+      if (!outgoing.has(e.source)) outgoing.set(e.source, []);
+      outgoing.get(e.source).push(e);
+    });
+
+    // Traverse ancestors (downward / prerequisites)
+    const ancQueue = [rootId];
+    const ancVisited = new Set([rootId]);
+    while (ancQueue.length > 0) {
+      const curr = ancQueue.shift();
+      const edges = incoming.get(curr) || [];
+      for (const e of edges) {
+        ancEdges.add(e.id);
+        if (!ancVisited.has(e.source)) {
+          ancVisited.add(e.source);
+          ancestors.add(e.source);
+          ancQueue.push(e.source);
+        }
+      }
+    }
+
+    // Traverse descendants (upward / advanced)
+    const descQueue = [rootId];
+    const descVisited = new Set([rootId]);
+    while (descQueue.length > 0) {
+      const curr = descQueue.shift();
+      const edges = outgoing.get(curr) || [];
+      for (const e of edges) {
+        descEdges.add(e.id);
+        if (!descVisited.has(e.target)) {
+          descVisited.add(e.target);
+          descendants.add(e.target);
+          descQueue.push(e.target);
+        }
+      }
+    }
+
+    return { ancestors, descendants, ancEdges, descEdges };
+  }
+
+  function formatTimestamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function getActiveWorkspace() {
+    return workspaces.find(w => w.id === activeWorkspaceId) || null;
+  }
+
+  function syncActiveWorkspaceFromData() {
+    const ws = getActiveWorkspace();
+    if (!ws) return;
+    ws.subject = data.subject;
+    ws.curriculumVersion = data.curriculumVersion;
+    ws.domains = data.domains;
+    ws.nodes = data.nodes;
+    ws.edges = data.edges;
+  }
+
+  function selectWorkspace(wsId, shouldFit = true) {
+    syncActiveWorkspaceFromData();
+    const target = workspaces.find(w => w.id === wsId);
+    if (!target) return;
+
+    activeWorkspaceId = target.id;
+    armedDeleteSourceId = null;
+    selectedNodeId = null;
+    sidePanel.classList.remove('open');
+    if (connectMode) setConnectMode(false, null);
+
+    // Bind active workspace data
+    data = {
+      subject: target.subject || target.name || '教科未設定',
+      curriculumVersion: target.curriculumVersion || '学習指導要領',
+      domains: Array.isArray(target.domains) && target.domains.length
+        ? target.domains
+        : [{ id: 'default', name: '一般', color: '#2563eb' }],
+      nodes: Array.isArray(target.nodes) ? target.nodes : [],
+      edges: Array.isArray(target.edges) ? target.edges : []
+    };
+    target.domains = data.domains;
+    target.nodes = data.nodes;
+    target.edges = data.edges;
+
+    searchQuery = '';
+    searchInput.value = '';
+    domainFilter = 'all';
+
+    computeAutoLayout(true);
+    renderHeaderAndControls();
+    renderAll();
+    if (shouldFit) fitView();
+  }
+
+  function renderJsonSidebar() {
+    syncActiveWorkspaceFromData();
+    const count = workspaces.length;
+
+    const activeWs = getActiveWorkspace();
+    sidebarTotalsText.textContent = activeWs
+      ? `表示中: ${data.nodes.length}単元 · ${data.edges.length}矢印`
+      : '教科が未選択です';
+
+    jsonSourceList.innerHTML = '';
+    if (count === 0) {
+      jsonSourceList.innerHTML = '<div class="sidebar-empty">取り込まれたJSONはまだありません。<br>上のエリアから教科・単元のJSONを追加してください。</div>';
+      return;
+    }
+
+    workspaces.forEach(ws => {
+      const isActive = ws.id === activeWorkspaceId;
+      const card = document.createElement('div');
+      card.className = 'source-card' + (isActive ? ' active-source' : '');
+      card.addEventListener('click', () => {
+        if (!isActive) {
+          selectWorkspace(ws.id, true);
+        }
+      });
+
+      const top = document.createElement('div');
+      top.className = 'source-card-top';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'source-title-wrap';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'source-name';
+      nameEl.textContent = ws.name || ws.subject || '名称未設定JSON';
+      nameEl.title = 'クリックで表示切替 / ダブルクリックで名称変更';
+      nameEl.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        startInlineRename(ws, titleWrap, nameEl);
+      });
+
+      const nodeCount = Array.isArray(ws.nodes) ? ws.nodes.length : 0;
+      const edgeCount = Array.isArray(ws.edges) ? ws.edges.length : 0;
+      const metaEl = document.createElement('div');
+      metaEl.className = 'source-meta';
+      metaEl.textContent = `${nodeCount}単元 · ${edgeCount}矢印` + (ws.importedAt ? ` · ${ws.importedAt}` : '');
+
+      titleWrap.appendChild(nameEl);
+      titleWrap.appendChild(metaEl);
+      top.appendChild(titleWrap);
+
+      if (isActive) {
+        const badge = document.createElement('span');
+        badge.className = 'active-badge';
+        badge.textContent = '表示中';
+        top.appendChild(badge);
+      }
+
+      card.appendChild(top);
+
+      const actions = document.createElement('div');
+      actions.className = 'source-actions';
+
+      const btnRename = document.createElement('button');
+      btnRename.type = 'button';
+      btnRename.className = 'source-act-btn';
+      btnRename.textContent = '名称変更';
+      btnRename.title = '教科・管理名を変更';
+      btnRename.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        startInlineRename(ws, titleWrap, nameEl);
+      });
+
+      const btnDl = document.createElement('button');
+      btnDl.type = 'button';
+      btnDl.className = 'source-act-btn';
+      btnDl.textContent = 'JSON保存';
+      btnDl.title = 'この教科のデータのみをJSON形式でダウンロード';
+      btnDl.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        exportSingleWorkspace(ws);
+      });
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      const isArmed = armedDeleteSourceId === ws.id;
+      btnDel.className = 'source-act-btn ' + (isArmed ? 'danger-armed' : 'danger');
+      btnDel.textContent = isArmed ? '確定削除' : '削除';
+      btnDel.title = 'この教科をサイドバーから削除';
+      btnDel.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (armedDeleteSourceId !== ws.id) {
+          armedDeleteSourceId = ws.id;
+          renderJsonSidebar();
+          return;
+        }
+        deleteWorkspaceById(ws.id);
+      });
+
+      actions.appendChild(btnRename);
+      actions.appendChild(btnDl);
+      actions.appendChild(btnDel);
+      card.appendChild(actions);
+
+      jsonSourceList.appendChild(card);
+    });
+  }
+
+  function startInlineRename(ws, container, nameEl) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'source-rename-input';
+    inp.value = ws.name || ws.subject || '';
+    container.replaceChild(inp, nameEl);
+    inp.focus();
+    inp.select();
+
+    const commit = () => {
+      const val = inp.value.trim();
+      if (val) {
+        ws.name = val;
+        ws.subject = val;
+        if (ws.id === activeWorkspaceId) {
+          data.subject = val;
+          renderHeaderAndControls();
+        }
+      }
+      renderJsonSidebar();
+    };
+    inp.addEventListener('click', (ev) => ev.stopPropagation());
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') inp.blur();
+      if (ev.key === 'Escape') renderJsonSidebar();
+    });
+  }
+
+  function exportSingleWorkspace(ws) {
+    syncActiveWorkspaceFromData();
+    const payload = {
+      subject: ws.subject || ws.name,
+      curriculumVersion: ws.curriculumVersion || '学習指導要領',
+      domains: ws.domains || [],
+      nodes: ws.nodes || [],
+      edges: ws.edges || []
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    triggerDownload(blob, `${sanitizeFilename(ws.name || ws.subject)}.json`);
+    showToast(`「${ws.name || ws.subject}」をJSON保存しました`, 'success');
+  }
+
+  function deleteWorkspaceById(wsId) {
+    const target = workspaces.find(w => w.id === wsId);
+    if (!target) return;
+
+    workspaces = workspaces.filter(w => w.id !== wsId);
+    armedDeleteSourceId = null;
+
+    if (activeWorkspaceId === wsId) {
+      if (workspaces.length > 0) {
+        selectWorkspace(workspaces[0].id, true);
+      } else {
+        activeWorkspaceId = null;
+        selectedNodeId = null;
+        sidePanel.classList.remove('open');
+        data = {
+          subject: '教科未選択',
+          curriculumVersion: '学習指導要領',
+          domains: [],
+          nodes: [],
+          edges: []
+        };
+        renderHeaderAndControls();
+        renderAll();
+      }
+    } else {
+      renderJsonSidebar();
+    }
+    showToast(`「${target.name || target.subject}」を削除しました`);
+  }
+
+  function getSearchMatches() {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return null;
+    const hits = new Set();
+    data.nodes.forEach(n => {
+      const kw = Array.isArray(n.keywords) ? n.keywords.join(' ') : '';
+      const haystack = `${n.title || ''} ${n.grade || ''} ${n.summary || ''} ${kw}`.toLowerCase();
+      if (haystack.includes(q)) hits.add(n.id);
+    });
+    return hits;
+  }
+
+  // --- Rendering ---
+  function updateViewportTransform() {
+    viewport.setAttribute('transform', `translate(${view.x.toFixed(1)}, ${view.y.toFixed(1)}) scale(${view.scale.toFixed(4)})`);
+    zoomLabel.textContent = `${Math.round(view.scale * 100)}%`;
+  }
+
+  function getActiveSubjectDomains() {
+    const activeWs = getActiveWorkspace();
+    const subjectDomains = activeWs && Array.isArray(activeWs.domains) ? activeWs.domains : data.domains;
+    if (!Array.isArray(data.nodes) || data.nodes.length === 0) {
+      return subjectDomains;
+    }
+    const usedIds = new Set(data.nodes.map(n => n.domainId).filter(Boolean));
+    const filtered = subjectDomains.filter(d => usedIds.has(d.id));
+    return filtered.length > 0 ? filtered : subjectDomains;
+  }
+
+  function renderHeaderAndControls() {
+    const subj = data.subject || '教科未設定';
+    document.title = `UnitLink | ${subj}`;
+
+    const visibleDomains = getActiveSubjectDomains();
+
+    // Domain filter dropdown (scoped strictly to the currently displayed subject)
+    const prevFilter = domainFilter;
+    domainFilterEl.innerHTML = '<option value="all">すべての領域</option>';
+    visibleDomains.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = d.name;
+      domainFilterEl.appendChild(opt);
+    });
+    if (prevFilter !== 'all' && visibleDomains.some(d => d.id === prevFilter)) {
+      domainFilterEl.value = prevFilter;
+    } else {
+      domainFilter = 'all';
+      domainFilterEl.value = 'all';
+    }
+
+    // Domain selects in modals & side panel (current subject's domains)
+    [editDomain, document.getElementById('new-domain')].forEach(sel => {
+      const cur = sel.value;
+      sel.innerHTML = '';
+      data.domains.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        sel.appendChild(opt);
+      });
+      if (cur && data.domains.some(d => d.id === cur)) {
+        sel.value = cur;
+      }
+    });
+
+    // Bottom Legend (scoped strictly to the currently displayed subject's domains)
+    legendBar.innerHTML = '';
+    visibleDomains.forEach(d => {
+      const item = document.createElement('span');
+      item.className = 'legend-item';
+      item.innerHTML = `<span class="legend-dot" style="background:${escapeHtml(d.color || '#64748b')}"></span>${escapeHtml(d.name)}`;
+      legendBar.appendChild(item);
+    });
+
+    const sep = document.createElement('span');
+    sep.style.color = '#cbd5e1';
+    sep.textContent = '|';
+    legendBar.appendChild(sep);
+
+    const preItem = document.createElement('span');
+    preItem.className = 'legend-item';
+    preItem.innerHTML = '<span class="legend-line"></span>前提';
+    legendBar.appendChild(preItem);
+
+    const relItem = document.createElement('span');
+    relItem.className = 'legend-item';
+    relItem.innerHTML = '<span class="legend-line dashed"></span>関連';
+    legendBar.appendChild(relItem);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getCanvasHorizontalBounds() {
+    let minX = CENTER_X - 900;
+    let maxX = CENTER_X + 900;
+    data.nodes.forEach(n => {
+      if (typeof n.x === 'number') {
+        if (n.x - 240 < minX) minX = n.x - 240;
+        if (n.x + NODE_W + 240 > maxX) maxX = n.x + NODE_W + 240;
+      }
+    });
+    return { minX, maxX, width: maxX - minX };
+  }
+
+  function renderZones() {
+    layerZones.innerHTML = '';
+    const { minX, width } = getCanvasHorizontalBounds();
+
+    const stages = [
+      {
+        name: '高等学校',
+        sub: 'High School (高1〜高3)',
+        topGrade: 12,
+        bottomGrade: 10,
+        fill: '#eef2ff',
+        stroke: '#c7d2fe',
+        text: '#4338ca'
+      },
+      {
+        name: '中学校',
+        sub: 'Junior High School (中1〜中3)',
+        topGrade: 9,
+        bottomGrade: 7,
+        fill: '#ecfdf5',
+        stroke: '#a7f3d0',
+        text: '#047857'
+      },
+      {
+        name: '小学校',
+        sub: 'Elementary School (小1〜小6)',
+        topGrade: 6,
+        bottomGrade: 1,
+        fill: '#fffbeb',
+        stroke: '#fde68a',
+        text: '#b45309'
+      }
+    ];
+
+    stages.forEach(st => {
+      const yTop = gradeOrderToY(st.topGrade) - 54;
+      const yBottom = gradeOrderToY(st.bottomGrade) + NODE_H + 30;
+      const h = yBottom - yTop;
+
+      svgEl('rect', {
+        x: minX,
+        y: yTop,
+        width: width,
+        height: h,
+        rx: 18,
+        fill: st.fill,
+        stroke: st.stroke,
+        'stroke-width': 1.5,
+        opacity: 0.72
+      }, layerZones);
+
+      const labelX = minX + 24;
+      const labelY = yTop + 28;
+      const t1 = svgEl('text', {
+        x: labelX,
+        y: labelY,
+        class: 'zone-label',
+        fill: st.text,
+        opacity: 0.85
+      }, layerZones);
+      t1.textContent = st.name;
+
+      const t2 = svgEl('text', {
+        x: labelX,
+        y: labelY + 18,
+        'font-size': 11.5,
+        'font-weight': 600,
+        fill: st.text,
+        opacity: 0.65
+      }, layerZones);
+      t2.textContent = st.sub;
+    });
+
+    // Horizontal guidelines for each grade (1 to 12)
+    for (let g = 1; g <= 12; g++) {
+      const yCenter = gradeOrderToY(g) + NODE_H / 2;
+      svgEl('line', {
+        x1: minX + 18,
+        y1: yCenter,
+        x2: minX + width - 18,
+        y2: yCenter,
+        class: 'grade-guide-line'
+      }, layerZones);
+
+      const gLabel = svgEl('text', {
+        x: minX + 26,
+        y: yCenter - 6,
+        class: 'grade-guide-label'
+      }, layerZones);
+      gLabel.textContent = GRADE_DEFAULT_LABELS[g] || `G${g}`;
+    }
+  }
+
+  function computeEdgePathD(src, tgt) {
+    const sx = src.x + NODE_W / 2;
+    const tx = tgt.x + NODE_W / 2;
+
+    // Normally bottom-to-top (src.y > tgt.y)
+    let sy, ty, c1y, c2y;
+    if (src.y > tgt.y + 10) {
+      sy = src.y; // top edge of lower node
+      ty = tgt.y + NODE_H; // bottom edge of upper node
+      const dy = Math.max(48, Math.abs(sy - ty) * 0.48);
+      c1y = sy - dy;
+      c2y = ty + dy;
+    } else if (src.y < tgt.y - 10) {
+      // Top-to-bottom edge (rare, e.g., user-created)
+      sy = src.y + NODE_H;
+      ty = tgt.y;
+      const dy = Math.max(48, Math.abs(ty - sy) * 0.48);
+      c1y = sy + dy;
+      c2y = ty - dy;
+    } else {
+      // Same row (horizontal arc)
+      sy = src.y;
+      ty = tgt.y;
+      const arch = Math.min(85, Math.max(40, Math.abs(tx - sx) * 0.25));
+      c1y = sy - arch;
+      c2y = ty - arch;
+    }
+
+    return `M ${sx} ${sy} C ${sx} ${c1y}, ${tx} ${c2y}, ${tx} ${ty}`;
+  }
+
+  function wrapTitleLines(title, maxCharsPerLine = 14) {
+    const text = String(title || '');
+    if (text.length <= maxCharsPerLine) return [text];
+    const parenIdx = text.indexOf('（');
+    let splitIdx = maxCharsPerLine;
+    if (parenIdx >= 6 && parenIdx <= maxCharsPerLine) {
+      splitIdx = parenIdx;
+    }
+    const line1 = text.slice(0, splitIdx);
+    let line2 = text.slice(splitIdx);
+    if (line2.length > maxCharsPerLine) {
+      line2 = line2.slice(0, maxCharsPerLine - 1) + '…';
+    }
+    return [line1, line2];
+  }
+
+  function renderEdgesAndNodes() {
+    layerEdges.innerHTML = '';
+    layerNodes.innerHTML = '';
+
+    const nodeMap = getNodeMap();
+    const domainMap = getDomainMap();
+    const lineage = computeLineage(selectedNodeId);
+    const searchHits = getSearchMatches();
+
+    if (searchHits) {
+      searchCount.textContent = `${searchHits.size}件`;
+    } else {
+      searchCount.textContent = '';
+    }
+
+    const hasSelection = Boolean(selectedNodeId && nodeMap.has(selectedNodeId));
+    const hasFilter = domainFilter !== 'all';
+
+    // Determine visible/highlighted status of each node
+    function isNodeDimmed(node) {
+      if (hasSelection) {
+        const isRelated = node.id === selectedNodeId || lineage.ancestors.has(node.id) || lineage.descendants.has(node.id);
+        if (!isRelated) return true;
+      }
+      if (hasFilter && node.domainId !== domainFilter) return true;
+      if (searchHits && !searchHits.has(node.id)) return true;
+      return false;
+    }
+
+    // 1. Render Edges (draw highlighted ones last so they appear on top)
+    const sortedEdges = [...data.edges].sort((a, b) => {
+      const aHi = lineage.ancEdges.has(a.id) || lineage.descEdges.has(a.id) ? 1 : 0;
+      const bHi = lineage.ancEdges.has(b.id) || lineage.descEdges.has(b.id) ? 1 : 0;
+      return aHi - bHi;
+    });
+
+    sortedEdges.forEach(edge => {
+      const src = nodeMap.get(edge.source);
+      const tgt = nodeMap.get(edge.target);
+      if (!src || !tgt) return;
+
+      const d = computeEdgePathD(src, tgt);
+      let cls = 'edge-path';
+      let marker = 'url(#arrow-default)';
+
+      if (edge.type === 'related') cls += ' edge-related';
+
+      if (hasSelection) {
+        if (lineage.ancEdges.has(edge.id)) {
+          cls += ' ancestor';
+          marker = 'url(#arrow-ancestor)';
+        } else if (lineage.descEdges.has(edge.id)) {
+          cls += ' descendant';
+          marker = 'url(#arrow-descendant)';
+        } else {
+          cls += ' dimmed';
+        }
+      } else if (hasFilter || searchHits) {
+        if (isNodeDimmed(src) && isNodeDimmed(tgt)) {
+          cls += ' dimmed';
+        }
+      }
+
+      const path = svgEl('path', {
+        d,
+        class: cls,
+        'marker-end': marker,
+        'data-edge-id': edge.id
+      }, layerEdges);
+
+      path.addEventListener('mouseenter', (ev) => {
+        const typeText = edge.type === 'related' ? '関連' : '前提';
+        const memo = edge.label ? `：${edge.label}` : '';
+        edgeTooltip.textContent = `${src.grade} ${src.title} → ${tgt.grade} ${tgt.title}（${typeText}${memo}）`;
+        edgeTooltip.style.display = 'block';
+        moveTooltip(ev);
+      });
+      path.addEventListener('mousemove', moveTooltip);
+      path.addEventListener('mouseleave', () => {
+        edgeTooltip.style.display = 'none';
+      });
+    });
+
+    // 2. Render Nodes
+    data.nodes.forEach(node => {
+      const dom = domainMap.get(node.domainId) || { name: '未分類', color: '#64748b' };
+      const g = svgEl('g', {
+        class: 'node-group',
+        transform: `translate(${node.x}, ${node.y})`,
+        'data-node-id': node.id
+      }, layerNodes);
+
+      if (node.id === selectedNodeId) g.classList.add('selected');
+      else if (lineage.ancestors.has(node.id)) g.classList.add('ancestor');
+      else if (lineage.descendants.has(node.id)) g.classList.add('descendant');
+
+      if (connectMode && connectSourceId === node.id) g.classList.add('connect-source');
+      if (searchHits && searchHits.has(node.id)) g.classList.add('search-hit');
+      if (isNodeDimmed(node)) g.classList.add('dimmed');
+
+      // Focus arrival pulse ring
+      if (node.id === focusPulseNodeId) {
+        svgEl('rect', {
+          x: -2,
+          y: -2,
+          width: NODE_W + 4,
+          height: NODE_H + 4,
+          rx: 12,
+          ry: 12,
+          class: 'node-focus-ring'
+        }, g);
+      }
+
+      // Card background
+      svgEl('rect', {
+        x: 0,
+        y: 0,
+        width: NODE_W,
+        height: NODE_H,
+        rx: 10,
+        ry: 10,
+        class: 'node-card-bg'
+      }, g);
+
+      // Left color accent bar
+      svgEl('path', {
+        d: `M 7 1 H 9 V ${NODE_H - 1} H 7 A 6 6 0 0 1 1 ${NODE_H - 7} V 7 A 6 6 0 0 1 7 1 Z`,
+        fill: dom.color || '#64748b'
+      }, g);
+
+      // Grade badge
+      const badgeText = node.grade || GRADE_DEFAULT_LABELS[node.gradeOrder] || '学年';
+      const badgeW = Math.max(34, badgeText.length * 11 + 12);
+      svgEl('rect', {
+        x: 16,
+        y: 8,
+        width: badgeW,
+        height: 18,
+        rx: 5,
+        fill: dom.color || '#64748b'
+      }, g);
+
+      const tGrade = svgEl('text', {
+        x: 16 + badgeW / 2,
+        y: 20.5,
+        'text-anchor': 'middle',
+        class: 'node-grade-text'
+      }, g);
+      tGrade.textContent = badgeText;
+
+      // Domain short label
+      const shortDom = dom.name.length > 10 ? dom.name.slice(0, 9) + '…' : dom.name;
+      const tDom = svgEl('text', {
+        x: 16 + badgeW + 7,
+        y: 20.5,
+        class: 'node-domain-label'
+      }, g);
+      tDom.textContent = shortDom;
+
+      // Title (1 or 2 lines)
+      const lines = wrapTitleLines(node.title, 14);
+      if (lines.length === 1) {
+        const t1 = svgEl('text', {
+          x: 16,
+          y: 47,
+          class: 'node-title-text'
+        }, g);
+        t1.textContent = lines[0];
+      } else {
+        const t1 = svgEl('text', {
+          x: 16,
+          y: 41,
+          class: 'node-title-text'
+        }, g);
+        t1.textContent = lines[0];
+        const t2 = svgEl('text', {
+          x: 16,
+          y: 57,
+          class: 'node-title-text'
+        }, g);
+        t2.textContent = lines[1];
+      }
+
+      // Node click handler (fixed layout, no manual drag)
+      g.addEventListener('mousedown', (ev) => { ev.stopPropagation(); });
+      g.addEventListener('click', (ev) => onNodeClick(ev, node));
+    });
+  }
+
+  function renderAll() {
+    renderJsonSidebar();
+    renderZones();
+    renderEdgesAndNodes();
+    updateViewportTransform();
+    if (selectedNodeId) {
+      const node = getNodeMap().get(selectedNodeId);
+      if (node) populateSidePanel(node);
+      else closeSidePanel();
+    }
+  }
+
+  function moveTooltip(ev) {
+    edgeTooltip.style.left = (ev.clientX + 12) + 'px';
+    edgeTooltip.style.top = (ev.clientY + 12) + 'px';
+  }
+
+  // --- Side Panel ---
+  function openSidePanel(nodeId) {
+    selectedNodeId = nodeId;
+    deleteConfirmArmed = false;
+    resetDeleteBtn();
+    const node = getNodeMap().get(nodeId);
+    if (!node) return;
+    populateSidePanel(node);
+    sidePanel.classList.add('open');
+    renderEdgesAndNodes();
+  }
+
+  function closeSidePanel() {
+    selectedNodeId = null;
+    deleteConfirmArmed = false;
+    resetDeleteBtn();
+    sidePanel.classList.remove('open');
+    renderEdgesAndNodes();
+  }
+
+  function resetDeleteBtn() {
+    btnDeleteNode.textContent = 'この単元を削除';
+    btnDeleteNode.classList.remove('btn-danger-solid');
+    btnDeleteNode.classList.add('btn-danger');
+  }
+
+  function populateSidePanel(node) {
+    const domainMap = getDomainMap();
+    const nodeMap = getNodeMap();
+    const dom = domainMap.get(node.domainId);
+    panelColorBar.style.background = dom ? dom.color : '#64748b';
+
+    const lineage = computeLineage(node.id);
+    panelAncCount.textContent = `${lineage.ancestors.size}件`;
+    panelDescCount.textContent = `${lineage.descendants.size}件`;
+
+    editTitle.value = node.title || '';
+    editStage.value = node.stage || stageFromGradeOrder(node.gradeOrder);
+    editDomain.value = node.domainId || (data.domains[0] ? data.domains[0].id : '');
+    editGrade.value = node.grade || '';
+    editGradeOrder.value = node.gradeOrder ?? 1;
+    editSummary.value = node.summary || '';
+    editKeywords.value = Array.isArray(node.keywords) ? node.keywords.join(', ') : '';
+
+    // Direct prerequisite edges (incoming)
+    const preEdges = data.edges.filter(e => e.target === node.id);
+    directPreCount.textContent = `${preEdges.length}件`;
+    panelPreList.innerHTML = '';
+    if (preEdges.length === 0) {
+      panelPreList.innerHTML = '<div class="empty-rel">前提単元はありません</div>';
+    } else {
+      preEdges.forEach(edge => {
+        const src = nodeMap.get(edge.source);
+        if (!src) return;
+        panelPreList.appendChild(createRelationItem(src, edge));
+      });
+    }
+
+    // Direct next/advanced edges (outgoing)
+    const nextEdges = data.edges.filter(e => e.source === node.id);
+    directNextCount.textContent = `${nextEdges.length}件`;
+    panelNextList.innerHTML = '';
+    if (nextEdges.length === 0) {
+      panelNextList.innerHTML = '<div class="empty-rel">発展単元はありません</div>';
+    } else {
+      nextEdges.forEach(edge => {
+        const tgt = nodeMap.get(edge.target);
+        if (!tgt) return;
+        panelNextList.appendChild(createRelationItem(tgt, edge));
+      });
+    }
+  }
+
+  function createRelationItem(otherNode, edge) {
+    const row = document.createElement('div');
+    row.className = 'relation-item';
+
+    const main = document.createElement('div');
+    main.className = 'relation-item-main';
+    main.title = 'クリックしてこの単元へ移動';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'relation-node-name';
+    nameSpan.textContent = `[${otherNode.grade}] ${otherNode.title}`;
+    main.appendChild(nameSpan);
+
+    const meta = document.createElement('div');
+    meta.className = 'relation-meta';
+    const tag = document.createElement('span');
+    tag.className = 'edge-type-tag';
+    tag.textContent = edge.type === 'related' ? '関連(破線)' : '前提(実線)';
+    meta.appendChild(tag);
+    if (edge.label) {
+      const lbl = document.createElement('span');
+      lbl.textContent = edge.label;
+      meta.appendChild(lbl);
+    }
+    main.appendChild(meta);
+
+    main.addEventListener('click', () => {
+      focusOnNode(otherNode.id);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'edge-del-btn';
+    delBtn.title = 'この矢印を削除';
+    delBtn.textContent = '✕';
+    delBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      data.edges = data.edges.filter(e => e.id !== edge.id);
+      renderAll();
+      showToast('矢印を削除しました');
+    });
+
+    row.appendChild(main);
+    row.appendChild(delBtn);
+    return row;
+  }
+
+  function cancelViewAnimation() {
+    if (viewAnimId !== null) {
+      cancelAnimationFrame(viewAnimId);
+      viewAnimId = null;
+    }
+  }
+
+  function animateViewTo(targetX, targetY, targetScale, duration = 420) {
+    cancelViewAnimation();
+    const startX = view.x;
+    const startY = view.y;
+    const startScale = view.scale;
+    const startTime = performance.now();
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Smooth easeOutCubic
+      const ease = 1 - Math.pow(1 - t, 3);
+
+      view.x = startX + (targetX - startX) * ease;
+      view.y = startY + (targetY - startY) * ease;
+      view.scale = startScale + (targetScale - startScale) * ease;
+      updateViewportTransform();
+
+      if (t < 1) {
+        viewAnimId = requestAnimationFrame(step);
+      } else {
+        viewAnimId = null;
+      }
+    }
+
+    viewAnimId = requestAnimationFrame(step);
+  }
+
+  function focusOnNode(nodeId) {
+    const node = getNodeMap().get(nodeId);
+    if (!node) return;
+    const rect = svg.getBoundingClientRect();
+    const leftInset = (mainArea.classList.contains('left-sidebar-open') && rect.width > 960) ? 288 : 0;
+    const rightInset = 360;
+    const visibleW = Math.max(200, rect.width - leftInset - rightInset);
+    const targetScale = Math.max(view.scale, 0.88);
+    const targetX = leftInset + visibleW / 2 - (node.x + NODE_W / 2) * targetScale;
+    const targetY = rect.height / 2 - (node.y + NODE_H / 2) * targetScale;
+
+    focusPulseNodeId = nodeId;
+    openSidePanel(nodeId);
+    animateViewTo(targetX, targetY, targetScale, 420);
+    setTimeout(() => {
+      if (focusPulseNodeId === nodeId) {
+        focusPulseNodeId = null;
+      }
+    }, 700);
+  }
+
+  function fitView() {
+    cancelViewAnimation();
+    const targetNodes = data.nodes;
+    if (targetNodes.length === 0) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    targetNodes.forEach(n => {
+      if (n.x < minX) minX = n.x;
+      if (n.x + NODE_W > maxX) maxX = n.x + NODE_W;
+      if (n.y < minY) minY = n.y;
+      if (n.y + NODE_H > maxY) maxY = n.y + NODE_H;
+    });
+
+    const padX = 160;
+    const padTop = 76;
+    const padBottom = 60;
+    minX -= padX;
+    maxX += padX;
+    minY -= padTop;
+    maxY += padBottom;
+
+    const rect = svg.getBoundingClientRect();
+    const leftInset = (mainArea.classList.contains('left-sidebar-open') && rect.width > 960) ? 288 : 0;
+    const topInset = 56;
+    const bottomInset = 54;
+    const availW = Math.max(200, rect.width - leftInset);
+    const availH = Math.max(200, rect.height - topInset - bottomInset);
+    const contentW = Math.max(1, maxX - minX);
+    const contentH = Math.max(1, maxY - minY);
+    const scale = Math.min(1.15, Math.max(0.22, Math.min(availW / contentW, availH / contentH)));
+
+    view.scale = scale;
+    view.x = leftInset + (availW - contentW * scale) / 2 - minX * scale;
+    view.y = topInset + (availH - contentH * scale) / 2 - minY * scale;
+    updateViewportTransform();
+  }
+
+  // --- Pointer / Pan / Zoom ---
+  function onNodeClick(ev, node) {
+    ev.stopPropagation();
+    if (connectMode) {
+      handleConnectNodeClick(node.id);
+      return;
+    }
+    openSidePanel(node.id);
+  }
+
+  svg.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    if (ev.target.closest('.node-group')) return;
+
+    cancelViewAnimation();
+    isPanning = true;
+    panStart = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y };
+    svg.classList.add('panning');
+  });
+
+  window.addEventListener('mousemove', (ev) => {
+    if (isPanning) {
+      const dx = ev.clientX - panStart.x;
+      const dy = ev.clientY - panStart.y;
+      view.x = panStart.vx + dx;
+      view.y = panStart.vy + dy;
+      updateViewportTransform();
+    }
+  });
+
+  window.addEventListener('mouseup', (ev) => {
+    if (isPanning) {
+      const moved = Math.hypot(ev.clientX - panStart.x, ev.clientY - panStart.y);
+      isPanning = false;
+      svg.classList.remove('panning');
+      if (moved < 5 && !connectMode && selectedNodeId) {
+        closeSidePanel();
+      }
+    }
+  });
+
+  svg.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    cancelViewAnimation();
+    const rect = svg.getBoundingClientRect();
+    const mx = ev.clientX - rect.left;
+    const my = ev.clientY - rect.top;
+
+    const factor = ev.deltaY < 0 ? 1.1 : 0.9;
+    const newScale = Math.min(2.5, Math.max(0.18, view.scale * factor));
+    const ratio = newScale / view.scale;
+
+    view.x = mx - (mx - view.x) * ratio;
+    view.y = my - (my - view.y) * ratio;
+    view.scale = newScale;
+    updateViewportTransform();
+  }, { passive: false });
+
+  function zoomByCenter(factor) {
+    const rect = svg.getBoundingClientRect();
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const newScale = Math.min(2.5, Math.max(0.18, view.scale * factor));
+    const ratio = newScale / view.scale;
+    view.x = cx - (cx - view.x) * ratio;
+    view.y = cy - (cy - view.y) * ratio;
+    view.scale = newScale;
+    updateViewportTransform();
+  }
+
+  // --- Connect Mode ---
+  function setConnectMode(active, presetSourceId = null) {
+    connectMode = active;
+    connectSourceId = presetSourceId;
+    btnConnectMode.classList.toggle('active', active);
+    connectBanner.classList.toggle('visible', active);
+    svg.classList.toggle('connect-cursor', active);
+    updateConnectBannerUI();
+    renderEdgesAndNodes();
+  }
+
+  function updateConnectBannerUI() {
+    if (!connectMode) return;
+    if (!connectSourceId) {
+      connectStepText.textContent = 'STEP 1';
+      connectInstruction.textContent = '接続元（前提となる単元）をクリックしてください';
+    } else {
+      const src = getNodeMap().get(connectSourceId);
+      connectStepText.textContent = 'STEP 2';
+      connectInstruction.textContent = `「${src ? src.title : connectSourceId}」→ 接続先（発展する単元）をクリックしてください`;
+    }
+  }
+
+  function handleConnectNodeClick(nodeId) {
+    if (!connectSourceId) {
+      connectSourceId = nodeId;
+      updateConnectBannerUI();
+      renderEdgesAndNodes();
+      return;
+    }
+
+    if (connectSourceId === nodeId) {
+      showToast('同じ単元同士は接続できません', 'error');
+      return;
+    }
+
+    const exists = data.edges.some(e => e.source === connectSourceId && e.target === nodeId);
+    if (exists) {
+      showToast('この接続はすでに存在します', 'error');
+      connectSourceId = null;
+      updateConnectBannerUI();
+      renderEdgesAndNodes();
+      return;
+    }
+
+    const newEdge = {
+      id: 'edge_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      source: connectSourceId,
+      target: nodeId,
+      type: connectEdgeType.value || 'prerequisite',
+      label: connectEdgeLabel.value.trim()
+    };
+    data.edges.push(newEdge);
+    connectEdgeLabel.value = '';
+    connectSourceId = null;
+    updateConnectBannerUI();
+    renderAll();
+    showToast('矢印を追加しました', 'success');
+  }
+
+  // --- Side Panel Field Edits ---
+  function bindEditField(el, updater) {
+    el.addEventListener('input', () => {
+      if (!selectedNodeId) return;
+      const node = getNodeMap().get(selectedNodeId);
+      if (!node) return;
+      updater(node);
+      renderEdgesAndNodes();
+      if (el === editDomain) {
+        const dom = getDomainMap().get(node.domainId);
+        panelColorBar.style.background = dom ? dom.color : '#64748b';
+        renderHeaderAndControls();
+      }
+    });
+  }
+
+  bindEditField(editTitle, n => { n.title = editTitle.value; });
+  bindEditField(editStage, n => { n.stage = editStage.value; });
+  bindEditField(editDomain, n => { n.domainId = editDomain.value; });
+  bindEditField(editGrade, n => { n.grade = editGrade.value; });
+  bindEditField(editGradeOrder, n => {
+    const g = Math.max(1, Math.min(12, parseInt(editGradeOrder.value, 10) || 1));
+    n.gradeOrder = g;
+    n.stage = stageFromGradeOrder(g);
+    editStage.value = n.stage;
+    computeAutoLayout(true);
+    renderZones();
+  });
+  bindEditField(editSummary, n => { n.summary = editSummary.value; });
+  bindEditField(editKeywords, n => {
+    n.keywords = editKeywords.value
+      .split(/[,、]/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  });
+
+  btnDeleteNode.addEventListener('click', () => {
+    if (!selectedNodeId) return;
+    if (!deleteConfirmArmed) {
+      deleteConfirmArmed = true;
+      btnDeleteNode.textContent = '本当に削除する（再クリック）';
+      btnDeleteNode.classList.remove('btn-danger');
+      btnDeleteNode.classList.add('btn-danger-solid');
+      return;
+    }
+    const idToDelete = selectedNodeId;
+    data.nodes = data.nodes.filter(n => n.id !== idToDelete);
+    data.edges = data.edges.filter(e => e.source !== idToDelete && e.target !== idToDelete);
+    computeAutoLayout(true);
+    closeSidePanel();
+    renderHeaderAndControls();
+    renderAll();
+    showToast('単元を削除しました');
+  });
+
+  document.getElementById('btn-start-connect-from-here').addEventListener('click', () => {
+    if (!selectedNodeId) return;
+    setConnectMode(true, selectedNodeId);
+  });
+
+  // --- Modals ---
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', (ev) => {
+      if (ev.target === bg) bg.classList.remove('open');
+    });
+  });
+
+  // Add Node Modal
+  const newStageEl = document.getElementById('new-stage');
+  const newGradeEl = document.getElementById('new-grade');
+  const newGradeOrderEl = document.getElementById('new-grade-order');
+  const addNodeError = document.getElementById('add-node-error');
+
+  newGradeOrderEl.addEventListener('input', () => {
+    const g = Math.max(1, Math.min(12, parseInt(newGradeOrderEl.value, 10) || 1));
+    newStageEl.value = stageFromGradeOrder(g);
+    newGradeEl.value = GRADE_DEFAULT_LABELS[g] || '';
+  });
+
+  newStageEl.addEventListener('change', () => {
+    const st = newStageEl.value;
+    const defG = st === 'elementary' ? 1 : st === 'junior_high' ? 7 : 10;
+    newGradeOrderEl.value = defG;
+    newGradeEl.value = GRADE_DEFAULT_LABELS[defG];
+  });
+
+  document.getElementById('btn-add-node').addEventListener('click', () => {
+    addNodeError.classList.remove('visible');
+    document.getElementById('new-title').value = '';
+    document.getElementById('new-summary').value = '';
+    document.getElementById('new-keywords').value = '';
+    openModal('modal-add-node');
+    document.getElementById('new-title').focus();
+  });
+
+  document.getElementById('btn-confirm-add-node').addEventListener('click', () => {
+    const title = document.getElementById('new-title').value.trim();
+    const grade = newGradeEl.value.trim();
+    const gradeOrder = Math.max(1, Math.min(12, parseInt(newGradeOrderEl.value, 10) || 1));
+    if (!title) {
+      addNodeError.textContent = '単元名を入力してください。';
+      addNodeError.classList.add('visible');
+      return;
+    }
+
+    const domainId = document.getElementById('new-domain').value || (data.domains[0] ? data.domains[0].id : 'default');
+    const summary = document.getElementById('new-summary').value.trim();
+    const keywords = document.getElementById('new-keywords').value
+      .split(/[,、]/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    // Place to the right of existing nodes in the same grade row
+    const sameRow = data.nodes.filter(n => Number(n.gradeOrder) === gradeOrder);
+    let x = CENTER_X - NODE_W / 2;
+    if (sameRow.length > 0) {
+      const maxX = Math.max(...sameRow.map(n => Number(n.x) || 0));
+      x = maxX + NODE_W + GAP_X;
+    }
+    const y = gradeOrderToY(gradeOrder);
+
+    const newNode = {
+      id: 'node_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title,
+      stage: newStageEl.value || stageFromGradeOrder(gradeOrder),
+      grade: grade || GRADE_DEFAULT_LABELS[gradeOrder],
+      gradeOrder,
+      domainId,
+      summary,
+      keywords,
+      x: Math.round(x),
+      y: Math.round(y)
+    };
+
+    if (workspaces.length === 0) {
+      const ws = {
+        id: 'ws_' + Date.now(),
+        name: data.subject === '教科未選択' ? '新しい教科' : data.subject,
+        subject: data.subject === '教科未選択' ? '新しい教科' : data.subject,
+        curriculumVersion: data.curriculumVersion || '学習指導要領',
+        importedAt: formatTimestamp(),
+        domains: data.domains.length ? data.domains : [{ id: 'default', name: '一般', color: '#2563eb' }],
+        nodes: [],
+        edges: []
+      };
+      workspaces.push(ws);
+      selectWorkspace(ws.id, false);
+    }
+    data.nodes.push(newNode);
+    computeAutoLayout(true);
+    syncActiveWorkspaceFromData();
+    closeModal('modal-add-node');
+    renderHeaderAndControls();
+    renderAll();
+    focusOnNode(newNode.id);
+    showToast(`「${title}」を追加しました`, 'success');
+  });
+
+  // --- JSON Import (New Subject / Overwrite & Multi-File Sidebar Tracking) ---
+  const importFileInput = document.getElementById('import-file-input');
+  const importJsonText = document.getElementById('import-json-text');
+  const importError = document.getElementById('import-error');
+  let pendingMultiFiles = [];
+
+  function openImportModal() {
+    importError.classList.remove('visible');
+    importFileInput.value = '';
+    importJsonText.value = '';
+    importSourceNameInput.value = '';
+    pendingMultiFiles = [];
+    openModal('modal-import');
+  }
+
+
+  importFileInput.addEventListener('change', (ev) => {
+    const files = Array.from(ev.target.files || []);
+    if (files.length === 0) {
+      pendingMultiFiles = [];
+      return;
+    }
+    importError.classList.remove('visible');
+    if (files.length === 1) {
+      pendingMultiFiles = [];
+      const file = files[0];
+      if (!importSourceNameInput.value.trim()) {
+        importSourceNameInput.value = file.name.replace(/\.json$/i, '');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        importJsonText.value = String(reader.result || '');
+      };
+      reader.onerror = () => {
+        importError.textContent = 'ファイルの読み込みに失敗しました。';
+        importError.classList.add('visible');
+      };
+      reader.readAsText(file, 'utf-8');
+    } else {
+      pendingMultiFiles = files;
+      importJsonText.value = `// ${files.length} 件のJSONファイルが選択されています:
+// ` + files.map(f => f.name).join(', ');
+    }
+  });
+
+  function normalizeImportedData(parsed) {
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('JSONのルートはオブジェクトである必要があります。');
+    }
+    // Support single-unit node JSON directly
+    if (!Array.isArray(parsed.nodes) && parsed.id && parsed.title) {
+      return {
+        subject: '',
+        curriculumVersion: '',
+        domains: [],
+        nodes: [parsed],
+        edges: [],
+        sources: []
+      };
+    }
+    if (!Array.isArray(parsed.nodes)) {
+      throw new Error('JSONに "nodes" 配列が含まれていません。');
+    }
+    return {
+      subject: typeof parsed.subject === 'string' ? parsed.subject : '',
+      curriculumVersion: typeof parsed.curriculumVersion === 'string' ? parsed.curriculumVersion : '',
+      domains: Array.isArray(parsed.domains) ? parsed.domains : [],
+      nodes: parsed.nodes,
+      edges: Array.isArray(parsed.edges) ? parsed.edges : [],
+      sources: Array.isArray(parsed.sources) ? parsed.sources : []
+    };
+  }
+
+  function deriveSourceName(parsed, explicitName) {
+    if (explicitName && explicitName.trim()) return explicitName.trim();
+    if (parsed.nodes.length === 1 && parsed.nodes[0].title) {
+      const n = parsed.nodes[0];
+      return `${n.grade ? n.grade + '_' : ''}${n.title}`;
+    }
+    if (parsed.subject) {
+      return `${parsed.subject}（${parsed.nodes.length}単元）`;
+    }
+    return `取り込みJSON（${parsed.nodes.length}単元）`;
+  }
+
+  function applyImportedPayload(parsed, sourceName) {
+    syncActiveWorkspaceFromData();
+    const label = deriveSourceName(parsed, sourceName);
+    const newWs = {
+      id: 'ws_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: label,
+      subject: parsed.subject || label,
+      curriculumVersion: parsed.curriculumVersion || '学習指導要領',
+      importedAt: formatTimestamp(),
+      domains: parsed.domains.length ? parsed.domains.map(d => ({ ...d })) : [{ id: 'default', name: '一般', color: '#2563eb' }],
+      nodes: parsed.nodes.map(n => ({ ...n })),
+      edges: parsed.edges.map(e => ({ ...e }))
+    };
+    workspaces.push(newWs);
+    selectWorkspace(newWs.id, false);
+  }
+
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error(`${file.name} の読み込みに失敗しました`));
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
+  async function importMultipleFiles(files) {
+    let importedCount = 0;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const text = await readFileAsText(file);
+      const parsed = normalizeImportedData(JSON.parse(text));
+      applyImportedPayload(parsed, file.name.replace(/\.json$/i, ''));
+      importedCount++;
+    }
+    return importedCount;
+  }
+
+  document.getElementById('btn-confirm-import').addEventListener('click', async () => {
+    if (pendingMultiFiles.length > 1) {
+      try {
+        const count = await importMultipleFiles(pendingMultiFiles);
+        pendingMultiFiles = [];
+        closeModal('modal-import');
+        renderHeaderAndControls();
+        renderAll();
+        fitView();
+        showToast(`${count}件の教科JSONを追加しました`, 'success');
+      } catch (err) {
+        importError.textContent = 'JSON解析エラー: ' + err.message;
+        importError.classList.add('visible');
+      }
+      return;
+    }
+
+    const raw = importJsonText.value.trim();
+    if (!raw) {
+      importError.textContent = 'JSONファイルを選択するか、テキストエリアにJSONをペーストしてください。';
+      importError.classList.add('visible');
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = normalizeImportedData(JSON.parse(raw));
+    } catch (err) {
+      importError.textContent = 'JSON解析エラー: ' + err.message;
+      importError.classList.add('visible');
+      return;
+    }
+
+    applyImportedPayload(parsed, importSourceNameInput.value);
+    closeModal('modal-import');
+    renderHeaderAndControls();
+    renderAll();
+    fitView();
+    showToast(`新しい教科「${data.subject}」を追加して表示しました`, 'success');
+  });
+
+  // Left Sidebar toggle & Drag-and-Drop quick import (adds as separate selectable subjects)
+  function setLeftSidebarOpen(open) {
+    mainArea.classList.toggle('left-sidebar-open', open);
+    btnToggleJsonSidebar.classList.toggle('active', open);
+  }
+
+  btnToggleJsonSidebar.addEventListener('click', () => {
+    setLeftSidebarOpen(!mainArea.classList.contains('left-sidebar-open'));
+  });
+
+  sidebarDropzone.addEventListener('click', openImportModal);
+
+  sidebarDropzone.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    sidebarDropzone.classList.add('dragover');
+  });
+
+  sidebarDropzone.addEventListener('dragleave', () => {
+    sidebarDropzone.classList.remove('dragover');
+  });
+
+  sidebarDropzone.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    sidebarDropzone.classList.remove('dragover');
+    const files = Array.from(ev.dataTransfer && ev.dataTransfer.files ? ev.dataTransfer.files : [])
+      .filter(f => f.name.toLowerCase().endsWith('.json') || f.type === 'application/json');
+    if (files.length === 0) {
+      showToast('JSONファイルをドロップしてください', 'error');
+      return;
+    }
+    try {
+      const count = await importMultipleFiles(files);
+      renderHeaderAndControls();
+      renderAll();
+      fitView();
+      showToast(`${count}件の教科JSONを追加しました`, 'success');
+    } catch (err) {
+      showToast('JSON読み込みエラー: ' + err.message, 'error');
+    }
+  });
+
+  // --- JSON Export ---
+  function sanitizeFilename(name) {
+    return String(name || '単元マップ').replace(/[\\/:*?"<>|]/g, '_').trim() || '単元マップ';
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+
+  // --- Print Selected Lineage (A4 1-Page Optimized) ---
+  const printSheet = document.getElementById('print-sheet');
+
+  function buildPrintLineageSheet(rootId) {
+    const nodeMap = getNodeMap();
+    const domainMap = getDomainMap();
+    const hasRoot = Boolean(rootId && nodeMap.has(rootId));
+
+    let lineage = null;
+    let activeNodes = [];
+    let activeEdges = [];
+
+    if (hasRoot) {
+      lineage = computeLineage(rootId);
+      const activeNodeIds = new Set([rootId, ...lineage.ancestors, ...lineage.descendants]);
+      activeNodes = data.nodes.filter(n => activeNodeIds.has(n.id));
+      activeEdges = data.edges.filter(e =>
+        (lineage.ancEdges.has(e.id) || lineage.descEdges.has(e.id)) &&
+        activeNodeIds.has(e.source) &&
+        activeNodeIds.has(e.target)
+      );
+    } else {
+      // No node selected: print the entire active subject map
+      activeNodes = [...data.nodes];
+      const allIds = new Set(activeNodes.map(n => n.id));
+      activeEdges = data.edges.filter(e => allIds.has(e.source) && allIds.has(e.target));
+    }
+
+    if (activeNodes.length === 0) return false;
+
+    // Group active nodes by grades actually present (highest at top, lowest at bottom)
+    const gradesPresent = Array.from(new Set(activeNodes.map(n => Math.max(1, Math.min(12, Number(n.gradeOrder) || 1)))))
+      .sort((a, b) => b - a);
+
+    const rows = gradesPresent.map(g => {
+      const list = activeNodes
+        .filter(n => Math.max(1, Math.min(12, Number(n.gradeOrder) || 1)) === g)
+        .sort((a, b) => {
+          const da = domainMap.has(a.domainId) ? domainMap.get(a.domainId)._index : 999;
+          const db = domainMap.has(b.domainId) ? domainMap.get(b.domainId)._index : 999;
+          if (da !== db) return da - db;
+          return String(a.id).localeCompare(String(b.id));
+        });
+      return { gradeOrder: g, stage: stageFromGradeOrder(g), nodes: list };
+    });
+
+    // Check if top row has any same-row horizontal arch edges so we reserve top headroom
+    const topRowNodeIds = new Set(rows[0].nodes.map(n => n.id));
+    const hasTopRowArch = activeEdges.some(e => topRowNodeIds.has(e.source) && topRowNodeIds.has(e.target));
+
+    // A4 Landscape usable aspect ratio (281mm x 194mm)
+    const PAPER_RATIO = 281 / 194;
+    const P_NODE_W = 196;
+    const P_NODE_H = 58;
+    const P_GAP_X = 24;
+    const P_MIN_GAP_Y = 24;
+    const P_PAD_LEFT = 82;
+    const P_PAD_RIGHT = 24;
+    const P_PAD_TOP = hasTopRowArch ? 62 : 16;
+    const P_PAD_BOTTOM = 16;
+
+    const maxCols = Math.max(1, ...rows.map(r => r.nodes.length));
+    const minContentW = maxCols * P_NODE_W + Math.max(0, maxCols - 1) * P_GAP_X;
+    let totalW = Math.max(820, P_PAD_LEFT + minContentW + P_PAD_RIGHT);
+    let totalH = Math.round(totalW / PAPER_RATIO);
+
+    const minRequiredH = P_PAD_TOP + P_PAD_BOTTOM + rows.length * P_NODE_H + Math.max(0, rows.length - 1) * P_MIN_GAP_Y;
+    if (totalH < minRequiredH) {
+      totalH = minRequiredH;
+      totalW = Math.round(totalH * PAPER_RATIO);
+    }
+
+    const usableW = totalW - P_PAD_LEFT - P_PAD_RIGHT;
+    const centerX = P_PAD_LEFT + usableW / 2;
+
+    // Distribute rows evenly from top edge (highest grade) to bottom edge (lowest grade)
+    const topY = P_PAD_TOP;
+    const bottomY = totalH - P_PAD_BOTTOM - P_NODE_H;
+    const stepY = rows.length > 1 ? (bottomY - topY) / (rows.length - 1) : 0;
+
+    const posMap = new Map();
+    const rowYInfo = [];
+    rows.forEach((row, rIdx) => {
+      const y = rows.length === 1
+        ? Math.round((totalH - P_NODE_H) / 2)
+        : Math.round(topY + rIdx * stepY);
+      const rowW = row.nodes.length * P_NODE_W + Math.max(0, row.nodes.length - 1) * P_GAP_X;
+      const startX = centerX - rowW / 2;
+      row.nodes.forEach((node, idx) => {
+        posMap.set(node.id, {
+          x: Math.round(startX + idx * (P_NODE_W + P_GAP_X)),
+          y
+        });
+      });
+      rowYInfo.push({ gradeOrder: row.gradeOrder, stage: row.stage, y });
+    });
+
+    // Build crisp vector SVG filling the entire A4 landscape sheet
+    const printSvg = document.createElementNS(SVG_NS, 'svg');
+    printSvg.setAttribute('xmlns', SVG_NS);
+    printSvg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+    printSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+    const defs = svgEl('defs', {}, printSvg);
+    const mkDef = svgEl('marker', {
+      id: 'p-arrow-default', viewBox: '0 0 10 10', refX: '8.5', refY: '5',
+      markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse'
+    }, defs);
+    svgEl('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: '#64748b' }, mkDef);
+
+    const mkAnc = svgEl('marker', {
+      id: 'p-arrow-anc', viewBox: '0 0 10 10', refX: '8.5', refY: '5',
+      markerWidth: '6.5', markerHeight: '6.5', orient: 'auto-start-reverse'
+    }, defs);
+    svgEl('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: '#1d4ed8' }, mkAnc);
+
+    const mkDesc = svgEl('marker', {
+      id: 'p-arrow-desc', viewBox: '0 0 10 10', refX: '8.5', refY: '5',
+      markerWidth: '6.5', markerHeight: '6.5', orient: 'auto-start-reverse'
+    }, defs);
+    svgEl('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: '#c2410c' }, mkDesc);
+
+    const gGuides = svgEl('g', {}, printSvg);
+    const gEdges = svgEl('g', {}, printSvg);
+    const gNodes = svgEl('g', {}, printSvg);
+
+    // Subtle stage dividers & grade guidelines (ink-friendly)
+    const stageNames = { high_school: '高校', junior_high: '中学', elementary: '小学' };
+    let lastStageLabel = null;
+    rowYInfo.forEach((info, i) => {
+      const cy = info.y + P_NODE_H / 2;
+      if (i > 0 && rowYInfo[i - 1].stage !== info.stage) {
+        const divY = (rowYInfo[i - 1].y + P_NODE_H + info.y) / 2;
+        svgEl('line', {
+          x1: 8, y1: divY, x2: totalW - 8, y2: divY,
+          stroke: '#94a3b8', 'stroke-width': 1, 'stroke-dasharray': '5 4'
+        }, gGuides);
+      }
+      svgEl('line', {
+        x1: P_PAD_LEFT - 12, y1: cy, x2: totalW - 10, y2: cy,
+        stroke: '#e2e8f0', 'stroke-width': 0.9
+      }, gGuides);
+
+      const gText = svgEl('text', {
+        x: P_PAD_LEFT - 18, y: cy + 4,
+        'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: '#475569'
+      }, gGuides);
+      gText.textContent = GRADE_DEFAULT_LABELS[info.gradeOrder] || `G${info.gradeOrder}`;
+
+      if (info.stage !== lastStageLabel) {
+        const stText = svgEl('text', {
+          x: 8, y: info.y + 15,
+          'font-size': 10.5, 'font-weight': 800, fill: '#64748b'
+        }, gGuides);
+        stText.textContent = stageNames[info.stage] || '';
+        lastStageLabel = info.stage;
+      }
+    });
+
+    // Print Edges
+    activeEdges.forEach(edge => {
+      const sp = posMap.get(edge.source);
+      const tp = posMap.get(edge.target);
+      if (!sp || !tp) return;
+      const sx = sp.x + P_NODE_W / 2;
+      const tx = tp.x + P_NODE_W / 2;
+      let sy, ty, c1y, c2y;
+      if (sp.y > tp.y + 8) {
+        sy = sp.y;
+        ty = tp.y + P_NODE_H;
+        const dy = Math.max(24, Math.abs(sy - ty) * 0.48);
+        c1y = sy - dy;
+        c2y = ty + dy;
+      } else if (sp.y < tp.y - 8) {
+        sy = sp.y + P_NODE_H;
+        ty = tp.y;
+        const dy = Math.max(24, Math.abs(ty - sy) * 0.48);
+        c1y = sy + dy;
+        c2y = ty - dy;
+      } else {
+        // Same row arch (clamped so cubic Bezier peak stays strictly within P_PAD_TOP)
+        sy = sp.y;
+        ty = tp.y;
+        const arch = Math.min(48, Math.max(22, Math.abs(tx - sx) * 0.20));
+        c1y = sy - arch;
+        c2y = ty - arch;
+      }
+
+      let strokeColor = '#64748b';
+      let markerUrl = 'url(#p-arrow-default)';
+      let strokeWidth = 1.6;
+      let opacity = 0.58;
+
+      if (hasRoot) {
+        const isAnc = lineage.ancEdges.has(edge.id);
+        strokeColor = isAnc ? '#1d4ed8' : '#c2410c';
+        markerUrl = isAnc ? 'url(#p-arrow-anc)' : 'url(#p-arrow-desc)';
+        strokeWidth = 2.1;
+        opacity = 0.95;
+      }
+
+      const attrs = {
+        d: `M ${sx} ${sy} C ${sx} ${c1y}, ${tx} ${c2y}, ${tx} ${ty}`,
+        fill: 'none',
+        stroke: strokeColor,
+        'stroke-width': strokeWidth,
+        opacity,
+        'marker-end': markerUrl
+      };
+      if (edge.type === 'related') attrs['stroke-dasharray'] = '5 3.5';
+      svgEl('path', attrs, gEdges);
+    });
+
+    // Print Nodes
+    activeNodes.forEach(node => {
+      const p = posMap.get(node.id);
+      if (!p) return;
+      const dom = domainMap.get(node.domainId) || { name: '未分類', color: '#475569' };
+      const isRoot = hasRoot && node.id === rootId;
+      const isAnc = hasRoot && lineage.ancestors.has(node.id);
+      const isDesc = hasRoot && lineage.descendants.has(node.id);
+
+      const g = svgEl('g', { transform: `translate(${p.x}, ${p.y})` }, gNodes);
+
+      let bgFill = '#ffffff';
+      let borderStroke = '#94a3b8';
+      let borderWidth = 1.4;
+      if (isRoot) {
+        bgFill = '#f1f5f9';
+        borderStroke = '#0f172a';
+        borderWidth = 2.8;
+      } else if (isAnc) {
+        bgFill = '#eff6ff';
+        borderStroke = '#1d4ed8';
+        borderWidth = 1.9;
+      } else if (isDesc) {
+        bgFill = '#fff7ed';
+        borderStroke = '#c2410c';
+        borderWidth = 1.9;
+      }
+
+      svgEl('rect', {
+        x: 0, y: 0, width: P_NODE_W, height: P_NODE_H,
+        rx: 8, ry: 8, fill: bgFill, stroke: borderStroke, 'stroke-width': borderWidth
+      }, g);
+
+      // Left domain color bar
+      svgEl('path', {
+        d: `M 6 1.5 H 8 V ${P_NODE_H - 1.5} H 6 A 5 5 0 0 1 1.5 ${P_NODE_H - 6.5} V 6.5 A 5 5 0 0 1 6 1.5 Z`,
+        fill: dom.color || '#475569'
+      }, g);
+
+      // Grade badge
+      const badgeText = node.grade || GRADE_DEFAULT_LABELS[node.gradeOrder] || '学年';
+      const badgeW = Math.max(30, badgeText.length * 10 + 10);
+      svgEl('rect', {
+        x: 14, y: 7, width: badgeW, height: 16, rx: 4,
+        fill: isRoot ? '#0f172a' : (dom.color || '#475569')
+      }, g);
+
+      const tGrade = svgEl('text', {
+        x: 14 + badgeW / 2, y: 18.5, 'text-anchor': 'middle',
+        'font-size': 9.5, 'font-weight': 700, fill: '#ffffff'
+      }, g);
+      tGrade.textContent = badgeText;
+
+      // Role / domain label
+      const roleText = isRoot ? '★ 選択単元' : (dom.name.length > 9 ? dom.name.slice(0, 8) + '…' : dom.name);
+      const tDom = svgEl('text', {
+        x: 14 + badgeW + 6, y: 18.5,
+        'font-size': 9.5, 'font-weight': isRoot ? 800 : 600,
+        fill: isRoot ? '#0f172a' : '#475569'
+      }, g);
+      tDom.textContent = roleText;
+
+      // Unit title
+      const lines = wrapTitleLines(node.title, 13);
+      if (lines.length === 1) {
+        const t1 = svgEl('text', {
+          x: 14, y: 42, 'font-size': 11.5, 'font-weight': 700, fill: '#0f172a'
+        }, g);
+        t1.textContent = lines[0];
+      } else {
+        const t1 = svgEl('text', {
+          x: 14, y: 36, 'font-size': 11, 'font-weight': 700, fill: '#0f172a'
+        }, g);
+        t1.textContent = lines[0];
+        const t2 = svgEl('text', {
+          x: 14, y: 50, 'font-size': 11, 'font-weight': 700, fill: '#0f172a'
+        }, g);
+        t2.textContent = lines[1];
+      }
+    });
+
+    // Mount SVG directly into print sheet (content only, no headers/footers)
+    printSheet.innerHTML = '';
+    printSheet.appendChild(printSvg);
+    return true;
+  }
+
+  document.getElementById('btn-print-lineage').addEventListener('click', () => {
+    if (data.nodes.length === 0) {
+      showToast('印刷する単元がありません', 'error');
+      return;
+    }
+    const ok = buildPrintLineageSheet(selectedNodeId);
+    if (ok) {
+      window.print();
+    }
+  });
+
+  // --- Self HTML Clone (Standalone Save) ---
+  document.getElementById('btn-clone-html').addEventListener('click', () => {
+    try {
+      // 1. Clone entire documentElement
+      const clonedHtml = document.documentElement.cloneNode(true);
+
+      // 2. Clean all dynamic DOM areas and UI states to prevent duplication/artifacts on reopen
+      ['layer-zones', 'layer-edges', 'layer-nodes', 'legend-bar', 'toast-container', 'panel-pre-list', 'panel-next-list', 'json-source-list', 'print-sheet'].forEach(id => {
+        const el = clonedHtml.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+
+      const clonedViewport = clonedHtml.querySelector('#viewport');
+      if (clonedViewport) clonedViewport.removeAttribute('transform');
+
+      const clonedSvg = clonedHtml.querySelector('#map-svg');
+      if (clonedSvg) clonedSvg.classList.remove('panning', 'connect-cursor');
+
+      // Reset modals
+      clonedHtml.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      clonedHtml.querySelectorAll('.error-box').forEach(e => {
+        e.classList.remove('visible');
+        e.textContent = '';
+      });
+
+      // Reset side panel
+      const clonedPanel = clonedHtml.querySelector('#side-panel');
+      if (clonedPanel) clonedPanel.classList.remove('open');
+
+      // Reset connect mode UI
+      const clonedBanner = clonedHtml.querySelector('#connect-banner');
+      if (clonedBanner) clonedBanner.classList.remove('visible');
+      const clonedConnectBtn = clonedHtml.querySelector('#btn-connect-mode');
+      if (clonedConnectBtn) clonedConnectBtn.classList.remove('active');
+
+      // Reset tooltip
+      const clonedTooltip = clonedHtml.querySelector('#edge-tooltip');
+      if (clonedTooltip) {
+        clonedTooltip.style.display = 'none';
+        clonedTooltip.textContent = '';
+      }
+
+      // Reset search, filters, and form inputs
+      const clonedSearch = clonedHtml.querySelector('#search-input');
+      if (clonedSearch) {
+        clonedSearch.value = '';
+        clonedSearch.removeAttribute('value');
+      }
+      const clonedSearchCount = clonedHtml.querySelector('#search-count');
+      if (clonedSearchCount) clonedSearchCount.textContent = '';
+
+      const clonedFilter = clonedHtml.querySelector('#domain-filter');
+      if (clonedFilter) {
+        clonedFilter.innerHTML = '<option value="all">すべての領域</option>';
+      }
+
+      ['import-json-text', 'import-source-name', 'new-title', 'new-summary', 'new-keywords', 'connect-edge-label',
+       'edit-title', 'edit-grade', 'edit-grade-order', 'edit-summary', 'edit-keywords'].forEach(id => {
+        const inp = clonedHtml.querySelector('#' + id);
+        if (inp) {
+          inp.value = '';
+          inp.removeAttribute('value');
+          if (inp.tagName === 'TEXTAREA') inp.textContent = '';
+        }
+      });
+
+      const clonedDelBtn = clonedHtml.querySelector('#btn-delete-node');
+      if (clonedDelBtn) {
+        clonedDelBtn.textContent = 'この単元を削除';
+        clonedDelBtn.classList.remove('btn-danger-solid');
+        clonedDelBtn.classList.add('btn-danger');
+      }
+
+      // 3. Overwrite #embedded-data with latest JSON (safely escaping </script)
+      const embeddedTag = clonedHtml.querySelector('#embedded-data');
+      if (!embeddedTag) {
+        throw new Error('#embedded-data タグが見つかりません');
+      }
+      syncActiveWorkspaceFromData();
+      const standalonePayload = {
+        subject: data.subject,
+        curriculumVersion: data.curriculumVersion,
+        domains: data.domains,
+        nodes: data.nodes,
+        edges: data.edges,
+        workspaces,
+        activeWorkspaceId
+      };
+      const safeJson = JSON.stringify(standalonePayload, null, 2).replace(/<\/script/gi, '<\\/script');
+      embeddedTag.textContent = '\n' + safeJson + '\n';
+
+      // 4. Download as standalone HTML
+      const htmlString = '<!DOCTYPE html>\n' + clonedHtml.outerHTML;
+      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+      const filename = `${sanitizeFilename(data.subject)}_単元マップ.html`;
+      triggerDownload(blob, filename);
+      showToast(`「${filename}」を保存しました`, 'success');
+    } catch (err) {
+      showToast('HTML複製に失敗しました: ' + err.message, 'error');
+    }
+  });
+
+  // --- Toolbar & Keyboard Bindings ---
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderEdgesAndNodes();
+  });
+
+  domainFilterEl.addEventListener('change', () => {
+    domainFilter = domainFilterEl.value;
+    renderEdgesAndNodes();
+  });
+
+  btnConnectMode.addEventListener('click', () => {
+    setConnectMode(!connectMode, null);
+  });
+
+  document.getElementById('btn-cancel-connect').addEventListener('click', () => {
+    setConnectMode(false, null);
+  });
+
+
+  document.getElementById('btn-fit-view').addEventListener('click', fitView);
+  document.getElementById('btn-zoom-in').addEventListener('click', () => zoomByCenter(1.2));
+  document.getElementById('btn-zoom-out').addEventListener('click', () => zoomByCenter(0.83));
+  document.getElementById('btn-close-panel').addEventListener('click', closeSidePanel);
+
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      if (connectMode) setConnectMode(false, null);
+      else if (selectedNodeId) closeSidePanel();
+    }
+  });
+
+  // --- Init from #embedded-data ---
+  function init() {
+    const embedded = document.getElementById('embedded-data');
+    if (embedded && embedded.textContent.trim()) {
+      try {
+        const rawObj = JSON.parse(embedded.textContent);
+        if (Array.isArray(rawObj.workspaces) && rawObj.workspaces.length > 0) {
+          workspaces = rawObj.workspaces.map(w => ({
+            id: w.id || ('ws_' + Math.random().toString(36).slice(2, 8)),
+            name: w.name || w.subject || '教科未設定',
+            subject: w.subject || w.name || '教科未設定',
+            curriculumVersion: w.curriculumVersion || '学習指導要領',
+            importedAt: w.importedAt || '',
+            domains: Array.isArray(w.domains) ? w.domains : [],
+            nodes: Array.isArray(w.nodes) ? w.nodes : [],
+            edges: Array.isArray(w.edges) ? w.edges : []
+          }));
+          const startId = workspaces.some(w => w.id === rawObj.activeWorkspaceId)
+            ? rawObj.activeWorkspaceId
+            : workspaces[0].id;
+          selectWorkspace(startId, false);
+        } else {
+          const parsed = normalizeImportedData(rawObj);
+          const initWs = {
+            id: 'ws_initial',
+            name: parsed.subject || '算数・数学',
+            subject: parsed.subject || '算数・数学',
+            curriculumVersion: parsed.curriculumVersion || '平成29・30年告示 学習指導要領',
+            importedAt: formatTimestamp(),
+            domains: parsed.domains.length ? parsed.domains : [{ id: 'default', name: '一般', color: '#2563eb' }],
+            nodes: parsed.nodes,
+            edges: parsed.edges
+          };
+          workspaces = [initWs];
+          selectWorkspace(initWs.id, false);
+        }
+      } catch (err) {
+        showToast('初期データの読み込みに失敗しました: ' + err.message, 'error');
+      }
+    }
+
+    requestAnimationFrame(() => fitView());
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
